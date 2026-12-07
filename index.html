@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUA · 포트폴리오 (작업 중)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@500;600&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#0E1630;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1440px;height:900px;flex:none;overflow:hidden;background:#0E1630;font-family:'Noto Sans KR',sans-serif;color:#F2EEE8}
+.layer{position:absolute;left:0;top:0;width:1440px;height:900px}
+#scroller{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#scroller::-webkit-scrollbar{display:none}
+.pill{position:absolute;min-height:44px;padding:0 20px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:#F2EEE8;cursor:pointer;display:flex;align-items:center;gap:8px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="uniCanvas" class="layer" width="2880" height="1800" role="img" aria-label="가운데 빛나는 별을 중심으로 행성 여섯 개가 궤도를 도는 우주"></canvas>
+  <div id="scroller" class="layer">
+    <div style="position:sticky;top:0;width:1440px;height:900px;overflow:hidden">
+      <div id="zoom" aria-hidden="true" class="layer" style="overflow:hidden;transform-origin:732.9px 464.7px;pointer-events:none">
+        <video id="vid" src="intro.mp4" preload="auto" muted playsinline style="position:absolute;left:0;top:0;width:1440px;height:900px;object-fit:cover"></video>
+        <img data-l="1" src="zoom1.jpg" alt="" style="position:absolute;left:532.5px;top:350px;width:400px;height:225px;opacity:0">
+        <img data-l="2" src="zoom2.jpg" alt="" style="position:absolute;left:682.5px;top:435.417px;width:100px;height:56.25px;opacity:0">
+      </div>
+      <canvas id="introCanvas" class="layer" width="2880" height="1800" role="img" aria-label="천지창조의 손끝으로 확대되고 빛이 터지며 우주가 열리는 인트로" style="pointer-events:none"></canvas>
+    </div>
+    <div aria-hidden="true" style="height:3600px"></div>
+  </div>
+  <div id="uniUi" class="layer" style="pointer-events:none;opacity:0;transition:opacity .4s">
+    <div style="position:absolute;left:48px;top:36px;right:48px;display:flex;justify-content:space-between;align-items:center">
+      <p style="margin:0;font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600;letter-spacing:.04em">MUA</p>
+      <span></span>
+    </div>
+    <div id="card" class="hide" style="position:absolute;width:210px;box-sizing:border-box;padding:16px 18px;border:1px solid rgba(201,162,74,.6);border-radius:12px;background:rgba(14,22,48,.9);display:flex;flex-direction:column;gap:4px">
+      <p id="cCode" style="margin:0;font-size:11px;letter-spacing:.18em;color:#C9A24A"></p>
+      <p id="cTitle" style="margin:0;font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600"></p>
+      <p id="cType" style="margin:0;font-size:12px;color:#B8C0D6"></p>
+      <p style="margin:6px 0 0;font-size:12px;color:#C9A24A">상세 페이지 준비 중</p>
+    </div>
+    <p style="position:absolute;left:48px;bottom:36px;margin:0;font-size:13px;color:#B8C0D6">행성에 마우스를 올리면 궤도가 멈춰요</p>
+  </div>
+  <button id="bSkip" type="button" class="pill" style="right:48px;top:36px;border:1px solid rgba(242,238,232,.4);background:rgba(14,22,48,.35)">건너뛰기</button>
+  <div id="bHint" style="position:absolute;left:0;right:0;bottom:56px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none">
+    <p style="margin:0;font-size:13px;letter-spacing:.2em;color:#F2EEE8">SCROLL</p>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2EEE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
+  </div>
+  <button id="bAuto" type="button" class="pill" style="right:48px;bottom:36px;border:1px solid rgba(201,162,74,.6);background:rgba(14,22,48,.6)">자동으로 보기</button>
+  <button id="bReplay" type="button" class="pill hide" style="left:50%;bottom:84px;transform:translateX(-50%);border:1px solid rgba(201,162,74,.7);background:rgba(14,22,48,.7)">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    처음부터 다시 보기
+  </button>
+</div></div>
+<script>
+class DCLogic { constructor(props) { this.props = props || {}; this.state = {}; } setState(o) { Object.assign(this.state, o); if (this.onUpdate) this.onUpdate(); } }
+class Universe extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = { hover: -1, cardX: 0, cardY: 0 };
+    this.CX = 720; this.CY = 450; this.FL = 0.4;
+    this.mx = 0; this.my = 0; this.tmx = 0; this.tmy = 0;
+    const P = {
+      cobalt: { deep: [[20, 34, 79], [29, 53, 112]], mid: [[46, 79, 160], [61, 99, 191], [63, 127, 140]], light: [[92, 127, 208], [143, 176, 232]], acc: [[201, 162, 74], [227, 196, 110], [244, 222, 156]], acc2: [[242, 238, 232]] },
+      gold: { deep: [[110, 78, 30], [140, 100, 40]], mid: [[201, 162, 74], [214, 178, 90], [190, 140, 70]], light: [[244, 222, 156], [242, 238, 232]], acc: [[163, 36, 30], [200, 71, 58]], acc2: [[120, 90, 50]] },
+      teal: { deep: [[14, 40, 60], [20, 55, 80]], mid: [[40, 110, 130], [63, 127, 140], [46, 90, 150]], light: [[130, 200, 210], [180, 230, 230]], acc: [[242, 238, 232]], acc2: [[92, 127, 208]] },
+      pearl: { deep: [[180, 172, 168], [200, 192, 186]], mid: [[226, 219, 207], [242, 238, 232]], light: [[255, 252, 245], [251, 241, 210]], acc: [[246, 184, 200], [185, 178, 242], [166, 227, 220]], acc2: [[201, 162, 74]] },
+      red: { deep: [[70, 18, 15], [100, 26, 20]], mid: [[163, 36, 30], [180, 60, 40], [150, 70, 45]], light: [[220, 120, 80], [201, 162, 74]], acc: [[244, 222, 156]], acc2: [[90, 40, 30]] },
+      violet: { deep: [[40, 30, 70], [55, 40, 90]], mid: [[90, 70, 140], [110, 90, 160]], light: [[170, 150, 210], [210, 195, 230]], acc: [[201, 162, 74]], acc2: [[242, 238, 232]] }
+    };
+    this.cfg = [
+      { name: '코발트 소용돌이', type: '대표 프로젝트 · 금빛 고리', R: 60, orbit: 235, ph: 0.6, tilt: 0.32, spin: 0.12, vort: 6, bands: 0, wave: 0.45, seed: 11, base: ['#1D3570', '#3D63BF', '#14224F'], atmo: '143,176,232', P: P.cobalt,
+        ring: { n: 2600, r0: 1.34, r1: 1.86, tilt: 0.42, roll: -0.12, a: 0.75, cols: ['227,196,110', '242,238,232', '143,176,232'] } },
+      { name: '금빛 가스', type: '줄무늬와 붉은 폭풍', R: 54, orbit: 355, ph: 2.9, tilt: 0.18, spin: 0.2, vort: 2, bands: 9, wave: 0.15, seed: 23, base: ['#8C6428', '#C9A24A', '#6E4E1E'], atmo: '244,222,156', P: P.gold, ring: null },
+      { name: '청록 얼음', type: '기울어진 희미한 고리', R: 44, orbit: 475, ph: 4.6, tilt: 0.5, spin: 0.14, vort: 2, bands: 6, wave: 0.25, seed: 53, base: ['#143750', '#2E6A86', '#0E2838'], atmo: '150,220,225', P: P.teal,
+        ring: { n: 700, r0: 1.4, r1: 1.72, tilt: 0.78, roll: 0.55, a: 0.45, cols: ['180,230,230', '242,238,232'] } },
+      { name: '크림 진주', type: '얇은 진주 고리', R: 40, orbit: 595, ph: 1.4, tilt: 0.28, spin: 0.09, vort: 2, bands: 4, wave: 0.2, seed: 41, base: ['#D6D0C6', '#F2EEE8', '#B7AFA6'], atmo: '200,194,240', P: P.pearl,
+        ring: { n: 900, r0: 1.36, r1: 1.56, tilt: 0.3, roll: -0.25, a: 0.6, cols: ['242,238,232', '200,194,240', '246,184,200'] } },
+      { name: '진홍 사막', type: '붉은 암석', R: 32, orbit: 720, ph: 3.8, tilt: 0.4, spin: 0.16, vort: 3, bands: 0, wave: 0.3, seed: 37, base: ['#64180F', '#A3241E', '#3A0E0C'], atmo: '224,122,98', P: P.red, ring: null },
+      { name: '보랏빛 황혼', type: '작은 위성 하나', R: 26, orbit: 850, ph: 5.6, tilt: 0.35, spin: 0.22, vort: 3, bands: 0, wave: 0.35, seed: 67, base: ['#3C2C64', '#6E5A9C', '#281E46'], atmo: '190,170,230', P: P.violet, ring: null, moon: true }
+    ];
+    this.pos = this.cfg.map(() => ({ x: 0, y: 0, k: 1, d: 0 }));
+    this.sc = this.cfg.map(() => 1);
+    this.ot = 0; this.ov = 1; this.last = null;
+    this.setCanvas = (el) => { if (el) this.cv = el; };
+    this.onMove = (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * 1440, y = (e.clientY - r.top) / r.height * 900;
+      this.tmx = (x - 720) / 720; this.tmy = (y - 450) / 450;
+      let h = -1, best = 1e9;
+      this.cfg.forEach((c, i) => {
+        const p = this.pos[i], dd = Math.hypot(x - p.x, y - p.y);
+        if (dd < Math.max(24, c.R * p.k * 1.2) && dd < best) { best = dd; h = i; }
+      });
+      if (h !== this.state.hover) {
+        if (h >= 0) {
+          const p = this.pos[h], R = this.cfg[h].R * p.k;
+          let cx = p.x + R * 0.9 + 12, cy = p.y + R * 0.4;
+          if (cx > 1440 - 230) cx = p.x - R * 0.9 - 222;
+          cy = Math.max(90, Math.min(900 - 170, cy));
+          this.setState({ hover: h, cardX: Math.round(cx), cardY: Math.round(cy) });
+        } else this.setState({ hover: -1 });
+      }
+    };
+    this.onLeave = () => { this.tmx = 0; this.tmy = 0; if (this.state.hover !== -1) this.setState({ hover: -1 }); };
+  }
+  rng(seed) {
+    let a = seed >>> 0;
+    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  wrap(a) { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; }
+  genTex(c) {
+    const rnd = this.rng(c.seed), TW = 1024, TH = 512;
+    const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH;
+    const g = cv.getContext('2d');
+    const vort = [];
+    for (let k = 0; k < c.vort; k++) vort.push({ lon: rnd() * 6.2832 - Math.PI, lat: (rnd() - 0.5) * 1.5, s: (rnd() < 0.5 ? -1 : 1) * (0.25 + rnd() * 0.35) });
+    const flow = (lon, lat) => {
+      let vx = 1, vy = c.wave * Math.sin(lat * 8 + lon * 2), core = 99;
+      for (const v of vort) {
+        const dl = this.wrap(lon - v.lon), db = lat - v.lat, d2 = dl * dl + db * db + 0.03;
+        vx += -db * v.s / d2 * 0.3; vy += dl * v.s / d2 * 0.3; core = Math.min(core, d2);
+      }
+      return { a: Math.atan2(vy, vx), core };
+    };
+    const bg = g.createLinearGradient(0, 0, 0, TH);
+    bg.addColorStop(0, c.base[0]); bg.addColorStop(0.5, c.base[1]); bg.addColorStop(1, c.base[2]);
+    g.fillStyle = bg; g.fillRect(0, 0, TW, TH);
+    const P = c.P;
+    const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+    const rgb = (col, j, a) => 'rgba(' + Math.round(col[0] + j) + ',' + Math.round(col[1] + j) + ',' + Math.round(col[2] + j) + ',' + a + ')';
+    const ll = (x, y) => [x / TW * 6.2832 - Math.PI, (0.5 - y / TH) * Math.PI];
+    const stroke = (x, y, len, w, col, alpha) => {
+      const pts = [[x, y]], n = 6, st = len / n;
+      for (let i = 0; i < n; i++) {
+        const [px, py] = pts[pts.length - 1];
+        const [lon, lat] = ll(px, py);
+        const a = flow(lon, lat).a;
+        pts.push([px + Math.cos(a) * st / Math.max(0.3, Math.cos(lat)), py - Math.sin(a) * st]);
+      }
+      const br = 4;
+      for (let b = 0; b < br; b++) {
+        const off = (b / (br - 1) - 0.5) * w;
+        const s0 = rnd() < 0.4 ? 1 : 0, s1 = n - (rnd() < 0.5 ? 1 : 0);
+        g.strokeStyle = rgb(col, (rnd() - 0.5) * 30, alpha * (0.75 + rnd() * 0.25));
+        g.lineWidth = w / br * 1.7; g.lineCap = 'round'; g.lineJoin = 'round';
+        for (const sh of [0, -TW, TW]) {
+          g.beginPath();
+          for (let i = s0; i <= s1; i++) {
+            const [px, py] = pts[i], [qx, qy] = pts[Math.min(n, i + 1)], [rx, ry] = pts[Math.max(0, i - 1)];
+            let dx = qx - rx, dy = qy - ry; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+            const tp = Math.pow(Math.sin(Math.PI * (i + 0.5) / (n + 1)), 0.6);
+            const X = px - dy * off * tp + sh, Y = py + dx * off * tp;
+            if (i === s0) g.moveTo(X, Y); else g.lineTo(X, Y);
+          }
+          g.stroke();
+        }
+      }
+    };
+    const pos = () => [rnd() * TW, 16 + rnd() * (TH - 32)];
+    for (let i = 0; i < 650; i++) { const [x, y] = pos(); stroke(x, y, 32 + rnd() * 28, 14 + rnd() * 8, pick(rnd() < 0.5 ? P.deep : P.mid), 0.9); }
+    for (let i = 0; i < 1000; i++) {
+      const [x, y] = pos(); const [lon, lat] = ll(x, y); const f = flow(lon, lat); const k = rnd();
+      let col;
+      if (c.bands) {
+        const bi = Math.min(3, Math.floor((Math.sin(lat * c.bands + 0.6 * Math.sin(lon * 2 + lat * 3)) + 1) * 2));
+        col = pick([P.deep, P.mid, P.light, P.mid][bi]);
+        if (f.core < 0.1 && k < 0.65) col = pick(P.acc);
+      } else if (f.core > 0.05 && f.core < 0.14 && k < 0.7) col = pick(k < 0.5 ? P.acc : P.acc2);
+      else col = pick(k < 0.55 ? P.mid : P.light);
+      stroke(x, y, 22 + rnd() * 24, 8 + rnd() * 6, col, 0.85);
+    }
+    for (let i = 0; i < 380; i++) {
+      const [x, y] = pos(); const [lon, lat] = ll(x, y); const f = flow(lon, lat);
+      if (!c.bands && f.core > 0.2 && rnd() < 0.6) continue;
+      stroke(x, y, 14 + rnd() * 18, 4 + rnd() * 3.2, pick(rnd() < 0.55 ? P.acc : P.light), 0.8);
+    }
+    const id = g.getImageData(0, 0, TW, TH), d = id.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 10; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    g.putImageData(id, 0, 0);
+    return { d, TW, TH };
+  }
+  genMap(c, tex) {
+    const B = Math.round(c.R * 2 * 3), h = B / 2, ct = Math.cos(c.tilt), st = Math.sin(c.tilt);
+    const off = [], uB = [], vR = [], nx = [], ny = [], nz = [], al = [];
+    for (let py = 0; py < B; py++) for (let px = 0; px < B; px++) {
+      const X = (px + 0.5 - h) / h, Yd = (py + 0.5 - h) / h, r2 = X * X + Yd * Yd;
+      if (r2 > 1) continue;
+      const r = Math.sqrt(r2), Z = Math.sqrt(Math.max(0, 1 - r2)), Y = -Yd;
+      const yp = Y * ct + Z * st, zp = -Y * st + Z * ct;
+      const lat = Math.asin(Math.max(-1, Math.min(1, yp))), lon = Math.atan2(zp, X);
+      off.push((py * B + px) * 4);
+      uB.push((lon + Math.PI) / 6.2832 * tex.TW);
+      vR.push(Math.min(tex.TH - 1, Math.floor((0.5 - lat / Math.PI) * tex.TH)) * tex.TW);
+      nx.push(X); ny.push(Y); nz.push(Z);
+      al.push(Math.max(0, Math.min(1, (1 - r) * h * 1.2)) * 255);
+    }
+    const b = document.createElement('canvas'); b.width = B; b.height = B;
+    const bctx = b.getContext('2d');
+    return { off: Int32Array.from(off), uB: Float32Array.from(uB), vR: Int32Array.from(vR), nx: Float32Array.from(nx), ny: Float32Array.from(ny), nz: Float32Array.from(nz), al: Uint8Array.from(al), buf: b, bctx, img: bctx.createImageData(B, B), at: c.atmo.split(',').map(Number) };
+  }
+  renderPlanet(pl, a, L) {
+    const m = pl.map, td = pl.tex.d, TW = pl.tex.TW, o = m.img.data, at = m.at;
+    const shift = a / 6.2832 * TW;
+    for (let i = 0; i < m.off.length; i++) {
+      let u = (m.uB[i] + shift) % TW; if (u < 0) u += TW;
+      const ti = (m.vR[i] + (u | 0)) * 4;
+      const X = m.nx[i], Y = m.ny[i], Z = m.nz[i];
+      const lam = Math.max(0, X * L[0] + Y * L[1] + Z * L[2]);
+      const warm = lam * lam, lit = 0.12 + 1.12 * lam, rm = (1 - Z) * (1 - Z) * (1 - Z), k = m.off[i];
+      o[k] = td[ti] * lit + 30 * warm + at[0] * 0.28 * rm;
+      o[k + 1] = td[ti + 1] * lit + 20 * warm + at[1] * 0.28 * rm;
+      o[k + 2] = td[ti + 2] * lit * 0.97 + 10 * (1 - lam) + at[2] * 0.32 * rm;
+      o[k + 3] = m.al[i];
+    }
+    m.bctx.putImageData(m.img, 0, 0);
+  }
+  init() {
+    this.pl = this.cfg.map((c) => {
+      const tex = this.genTex(c);
+      const map = this.genMap(c, tex);
+      const rnd = this.rng(c.seed + 999);
+      const ring = c.ring ? Array.from({ length: c.ring.n }, () => {
+        const span = c.ring.r1 - c.ring.r0;
+        const r = c.ring.r0 + (rnd() < 0.7 ? Math.pow(rnd(), 1.3) * span * 0.62 : span * 0.62 + rnd() * span * 0.38);
+        return { th: rnd() * 6.283, r, sp: 0.12 + rnd() * 0.22, c: c.ring.cols[Math.floor(rnd() * c.ring.cols.length)], sz: 0.6 + rnd() * 0.9, p: rnd() * 6.28 };
+      }) : null;
+      return { c, tex, map, ring };
+    });
+    this.makeNebula();
+    const rnd = this.rng(7);
+    this.stars = Array.from({ length: 300 }, () => ({ x: rnd() * 1440, y: rnd() * 900, r: 0.3 + rnd() * 1.1, p: rnd() * 6.28, c: rnd() < 0.2 ? '227,196,110' : '242,238,232' }));
+    const big = [[70, 140], [1360, 150], [1300, 790], [140, 760], [1060, 90], [380, 80], [560, 830], [900, 840]];
+    this.big = big.map(([x, y]) => ({ x, y, p: rnd() * 6.28, d: rnd() < 0.5 ? 1 : -1 }));
+    this.motes = Array.from({ length: 600 }, () => ({ a: rnd() * 6.283, r: 50 + Math.pow(rnd(), 1.6) * 900, sp: 0.02 + rnd() * 0.05, sz: 0.5 + rnd() * 1.2, p: rnd() * 6.28, c: rnd() < 0.6 ? '244,222,156' : '242,238,232' }));
+  }
+  makeNebula() {
+    const W = 1800, H = 1200, rnd = this.rng(99);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const V = [{ x: 640, y: 540, s: 1 }, { x: 1260, y: 720, s: -0.8 }, { x: 330, y: 930, s: 0.5 }, { x: 1450, y: 260, s: 0.45 }];
+    const ang = (x, y) => {
+      let vx = 0.6, vy = -0.25;
+      for (const v of V) { const dx = x - v.x, dy = y - v.y, d2 = dx * dx + dy * dy + 5000; vx += -dy * v.s / d2 * 240; vy += dx * v.s / d2 * 240; }
+      return Math.atan2(vy, vx);
+    };
+    const cols = ['46,79,160', '61,99,191', '92,127,208', '63,127,140', '143,176,232', '29,53,112'];
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 0; i < 3400; i++) {
+      let x = rnd() * W, y = rnd() * H;
+      const gold = rnd() < 0.07;
+      g.strokeStyle = 'rgba(' + (gold ? '201,162,74' : cols[Math.floor(rnd() * cols.length)]) + ',' + (gold ? 0.07 + rnd() * 0.08 : 0.05 + rnd() * 0.12) + ')';
+      g.lineWidth = 2 + rnd() * 5;
+      const n = 10, st = (40 + rnd() * 90) / n;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < n; k++) { const a = ang(x, y); x += Math.cos(a) * st; y += Math.sin(a) * st; g.lineTo(x, y); }
+      g.stroke();
+    }
+    for (let i = 0; i < 6000; i++) {
+      const u = rnd() * W, off = (rnd() + rnd() + rnd() - 1.5) * 150;
+      const x = u, y = H * 0.82 - u * 0.42 + off;
+      g.fillStyle = 'rgba(' + (rnd() < 0.3 ? '244,222,156' : '242,238,232') + ',' + (0.12 + rnd() * 0.35) * (1 - Math.abs(off) / 260) + ')';
+      const z = 0.5 + rnd() * 1.1; g.fillRect(x, y, z, z);
+    }
+    this.neb = c;
+  }
+  bg(ctx, t) {
+    ctx.fillStyle = '#0E1630'; ctx.fillRect(0, 0, 1440, 900);
+    ctx.save();
+    ctx.translate(720 - this.mx * 26, 450 - this.my * 18); ctx.rotate(t * 0.006);
+    ctx.globalAlpha = 0.5;
+    ctx.drawImage(this.neb, -900, -600);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    const vg = ctx.createRadialGradient(720, 450, 200, 720, 450, 900);
+    vg.addColorStop(0, 'rgba(14,22,48,0.15)'); vg.addColorStop(1, 'rgba(10,15,34,0.7)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, 1440, 900);
+    ctx.save(); ctx.translate(-this.mx * 12, -this.my * 8);
+    for (const s of this.stars) {
+      ctx.fillStyle = 'rgba(' + s.c + ',' + (0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.5 + s.p))) + ')';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    ctx.lineCap = 'round';
+    for (const b of this.big) {
+      const pulse = 0.75 + 0.25 * Math.sin(t * 1.2 + b.p);
+      for (let k = 3; k >= 1; k--) {
+        const r = k * 6 * pulse, segs = 5 + k * 3;
+        ctx.strokeStyle = k === 1 ? 'rgba(251,241,210,0.8)' : 'rgba(227,196,110,' + (0.5 / k) + ')';
+        ctx.lineWidth = 2.2;
+        for (let m = 0; m < segs; m++) {
+          const a0 = m / segs * 6.283 + t * 0.4 * b.d / k;
+          ctx.beginPath(); ctx.arc(b.x, b.y, r, a0, a0 + 6.283 / segs * 0.62); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = '#FFFDF5';
+      ctx.beginPath(); ctx.arc(b.x, b.y, 2.4, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
+  orbits(ctx, t) {
+    const CX = this.cx, CY = this.cy, FL = this.FL;
+    ctx.lineCap = 'round';
+    this.cfg.forEach((c, i) => {
+      const segs = Math.round(c.orbit / 7);
+      const hv = this.state.hover === i;
+      ctx.strokeStyle = hv ? 'rgba(227,196,110,0.6)' : 'rgba(242,238,232,0.22)';
+      ctx.lineWidth = hv ? 2 : 1.6;
+      for (let m = 0; m < segs; m++) {
+        const a0 = m / segs * 6.283 + t * 0.03 * (i % 2 ? -1 : 1);
+        const a1 = a0 + 6.283 / segs * 0.55;
+        ctx.beginPath();
+        ctx.ellipse(CX, CY, c.orbit, c.orbit * FL, 0, a0, a1);
+        ctx.stroke();
+      }
+    });
+  }
+  starGlow(ctx, t) {
+    const CX = this.cx, CY = this.cy;
+    const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 560);
+    g.addColorStop(0, 'rgba(255,248,225,0.75)'); g.addColorStop(0.07, 'rgba(244,222,156,0.42)'); g.addColorStop(0.3, 'rgba(201,162,74,0.12)'); g.addColorStop(1, 'rgba(201,162,74,0)');
+    ctx.fillStyle = g; ctx.fillRect(CX - 560, CY - 560, 1120, 1120);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 30; k++) {
+      const a = k / 30 * 6.283 + t * 0.025 + Math.sin(k * 7.3) * 0.09;
+      const len = (150 + (Math.sin(k * 3.7) * 0.5 + 0.5) * 260) * (0.85 + 0.15 * Math.sin(t * 1.1 + k * 1.7));
+      const ex = CX + Math.cos(a) * len, ey = CY + Math.sin(a) * len * 0.85;
+      const rg = ctx.createLinearGradient(CX, CY, ex, ey);
+      rg.addColorStop(0, 'rgba(255,240,205,0.4)'); rg.addColorStop(0.35, 'rgba(244,222,156,0.12)'); rg.addColorStop(1, 'rgba(244,222,156,0)');
+      ctx.strokeStyle = rg; ctx.lineWidth = 1.5 + (k % 3) * 1.2;
+      ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(ex, ey); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  star(ctx, t) {
+    const CX = this.cx, CY = this.cy;
+    ctx.lineCap = 'round';
+    for (let k = 5; k >= 1; k--) {
+      const pulse = 1 + 0.04 * Math.sin(t * 1.3 + k);
+      const r = (26 + k * 17) * pulse, segs = 8 + k * 4;
+      ctx.strokeStyle = k <= 2 ? 'rgba(255,246,220,' + (0.6 - k * 0.12) + ')' : 'rgba(227,196,110,' + (0.42 - k * 0.06) + ')';
+      ctx.lineWidth = 5 - k * 0.4;
+      for (let m = 0; m < segs; m++) {
+        const a0 = m / segs * 6.283 + t * (k % 2 ? 0.22 : -0.16) / Math.sqrt(k);
+        ctx.beginPath(); ctx.arc(CX, CY, r, a0, a0 + 6.283 / segs * 0.66); ctx.stroke();
+      }
+    }
+    const core = ctx.createRadialGradient(CX, CY, 0, CX, CY, 42);
+    core.addColorStop(0, '#FFFFFF'); core.addColorStop(0.5, '#FFF4D6'); core.addColorStop(1, 'rgba(244,222,156,0)');
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(CX, CY, 42, 0, 6.283); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const m of this.motes) {
+      const a = m.a + t * m.sp * 300 / (m.r + 60);
+      const r = m.r + 10 * Math.sin(3 * a + t * 0.5);
+      const x = CX + Math.cos(a) * r, y = CY + Math.sin(a) * r * this.FL;
+      const al = (0.25 + 0.35 * Math.sin(t * 2 + m.p)) * Math.max(0.15, 1 - m.r / 950);
+      if (al <= 0) continue;
+      ctx.fillStyle = 'rgba(' + m.c + ',' + al + ')';
+      ctx.fillRect(x - m.sz / 2, y - m.sz / 2, m.sz, m.sz);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ringPass(ctx, pl, p, t, R, front) {
+    const rg = pl.c.ring, sr = Math.sin(rg.tilt), cr = Math.cos(rg.roll), srl = Math.sin(rg.roll);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const q of pl.ring) {
+      const th = q.th + t * q.sp / q.r;
+      if ((Math.sin(th) >= 0) !== front) continue;
+      const rad = q.r + 0.05 * Math.sin(3 * th - t * 0.8);
+      const dx = Math.cos(th) * rad * R, dy = -Math.sin(th) * rad * sr * R;
+      const x = p.x + dx * cr - dy * srl, y = p.y + dx * srl + dy * cr;
+      const tw = 0.65 + 0.35 * Math.sin(t * 2 + q.p);
+      ctx.fillStyle = 'rgba(' + q.c + ',' + ((front ? 1 : 0.42) * rg.a * tw) + ')';
+      ctx.fillRect(x - q.sz / 2, y - q.sz / 2, q.sz, q.sz);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  moon(ctx, p, R, t, front) {
+    const a = t * 0.5, ox = Math.cos(a) * R * 2.4, oy = Math.sin(a) * R * 0.6;
+    if ((Math.sin(a) >= 0) !== front) return;
+    const x = p.x + ox, y = p.y + oy - ox * 0.12, r = 5.5 * p.k;
+    const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, 0, x, y, r);
+    g.addColorStop(0, '#F2EEE8'); g.addColorStop(0.6, '#B8B0C8'); g.addColorStop(1, '#4A4060');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+  }
+  planet(ctx, i, t) {
+    const pl = this.pl[i], c = pl.c, p = this.pos[i], R = c.R * p.k * this.sc[i];
+    const hv = this.state.hover === i;
+    const gl = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 2.2);
+    gl.addColorStop(0, 'rgba(' + c.atmo + ',' + (hv ? 0.22 : 0.06) + ')'); gl.addColorStop(1, 'rgba(' + c.atmo + ',0)');
+    ctx.fillStyle = gl; ctx.fillRect(p.x - R * 2.2, p.y - R * 2.2, R * 4.4, R * 4.4);
+    if (pl.ring) this.ringPass(ctx, pl, p, t, R, false);
+    if (c.moon) this.moon(ctx, p, R, t, false);
+    let dx = this.cx - p.x, dy = -(this.cy - p.y) / this.FL;
+    const dn = Math.hypot(dx, dy) || 1; dx /= dn; dy /= dn;
+    const side = 0.55, lz = 0.75 - p.d * 0.15;
+    const lx = dx * side, ly = dy * side + 0.2;
+    const ln = Math.hypot(lx, ly, lz) || 1;
+    this.renderPlanet(pl, t * c.spin, [lx / ln, ly / ln, lz / ln]);
+    ctx.drawImage(pl.map.buf, p.x - R, p.y - R, R * 2, R * 2);
+    const at = ctx.createRadialGradient(p.x, p.y, R * 0.99, p.x, p.y, R * 1.1);
+    at.addColorStop(0, 'rgba(' + c.atmo + ',0.22)'); at.addColorStop(1, 'rgba(' + c.atmo + ',0)');
+    ctx.fillStyle = at;
+    ctx.beginPath(); ctx.arc(p.x, p.y, R * 1.1, 0, 6.283); ctx.arc(p.x, p.y, R * 0.99, 0, 6.283, true); ctx.fill();
+    if (pl.ring) this.ringPass(ctx, pl, p, t, R, true);
+    if (c.moon) this.moon(ctx, p, R, t, true);
+  }
+  draw(ctx, t) {
+    this.bg(ctx, t);
+    this.cx = this.CX + this.mx * 12; this.cy = this.CY + this.my * 8;
+    this.starGlow(ctx, t);
+    if (this.props.orbitLines ?? true) this.orbits(ctx, t);
+    this.cfg.forEach((c, i) => {
+      const th = c.ph + this.ot * 0.9 / Math.pow(c.orbit / 235, 1.5) * 0.12;
+      const d = Math.sin(th);
+      this.pos[i] = { x: this.cx + Math.cos(th) * c.orbit, y: this.cy + d * c.orbit * this.FL, d, k: 0.6 + 0.62 * (d + 1) / 2 };
+    });
+    const idx = this.cfg.map((c, i) => i).sort((a, b) => this.pos[a].d - this.pos[b].d);
+    let starDrawn = false;
+    for (const i of idx) {
+      if (!starDrawn && this.pos[i].d >= 0) { this.star(ctx, t); starDrawn = true; }
+      this.planet(ctx, i, t);
+    }
+    if (!starDrawn) this.star(ctx, t);
+  }
+  componentDidMount() {
+    this.init();
+    const t0 = performance.now();
+    const loop = (now) => {
+      this.raf = requestAnimationFrame(loop);
+      if (!this.cv) return;
+      const sp = this.props.speed ?? 1;
+      const dt = this.last == null ? 0.016 : Math.min(0.05, (now - this.last) / 1000);
+      this.last = now;
+      this.mx += (this.tmx - this.mx) * 0.04; this.my += (this.tmy - this.my) * 0.04;
+      this.ov += ((this.state.hover >= 0 ? 0 : 1) - this.ov) * 0.08;
+      this.ot += dt * sp * this.ov;
+      const t = (now - t0) / 1000 * sp;
+      this.sc = this.sc.map((v, i) => v + ((this.state.hover === i ? 1.35 : 1) - v) * 0.1);
+      const ctx = this.cv.getContext('2d');
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      this.draw(ctx, t);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  renderVals() {
+    const h = this.state.hover, c = h >= 0 ? this.cfg[h] : null;
+    return {
+      setCanvas: this.setCanvas, onMove: this.onMove, onLeave: this.onLeave,
+      hasHover: h >= 0, cursor: h >= 0 ? 'pointer' : 'default',
+      cardX: this.state.cardX, cardY: this.state.cardY,
+      cardCode: c ? 'PROJECT 0' + (h + 1) : '', cardTitle: c ? '프로젝트 ' + (h + 1) : '', cardType: c ? c.name + ' · ' + c.type : ''
+    };
+  }
+}
+
+class Intro extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = { skip: true, hint: true, replay: false, auto: false, label: 0 };
+    this.p = 0;
+    this.setCanvas = (el) => { if (el) this.cv = el; };
+    this.setScroller = (el) => { if (el) this.sc = el; };
+    this.setZoom = (el) => { if (el) { this.zm = el; this.l1 = el.querySelector('[data-l="1"]'); this.l2 = el.querySelector('[data-l="2"]'); } };
+    this.setVideo = (el) => {
+      if (!el) return;
+      this.vid = el; el.muted = true; el.playsInline = true;
+      if (!el.dataset.mem) {
+        el.dataset.mem = '1';
+        const url = el.getAttribute('src');
+        fetch(url).then((r) => r.blob()).then((b) => { el.src = URL.createObjectURL(b); el.load(); }).catch(() => {});
+      }
+    };
+    this.max = () => this.sc ? Math.max(1, this.sc.scrollHeight - this.sc.clientHeight) : 1;
+    this.skip = () => { if (this.sc) this.sc.scrollTop = this.max(); this.p = 1; this.setState({ auto: false }); };
+    this.replay = () => { if (this.sc) this.sc.scrollTop = 0; this.p = 0; this.setState({ auto: false }); };
+    this.toggleAuto = () => {
+      if (!this.state.auto && this.p > 0.97 && this.sc) { this.sc.scrollTop = 0; this.p = 0; }
+      this.setState({ auto: !this.state.auto });
+    };
+  }
+  rng(seed) {
+    let a = seed >>> 0;
+    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  init() {
+    this.bangImg = new Image(); this.bangImg.src = 'bang.webp';
+    const r = this.rng(5);
+    this.dust = Array.from({ length: 600 }, () => ({ x: (r() - 0.5) * 2, y: (r() - 0.5) * 2, s: 0.6 + r() * 1.6, p: r() * 6.28, c: r() < 0.5 ? '244,222,156' : '242,238,232' }));
+    this.rays = Array.from({ length: 40 }, (_, i) => ({ a: i / 40 * 6.283 + (r() - 0.5) * 0.12, l: 0.35 + r() * 0.9, w: 0.004 + r() * 0.014, b: 0.5 + r() * 0.5 }));
+    const cols = ['255,246,220', '244,222,156', '227,196,110', '143,176,232', '242,238,232', '201,162,74'];
+    this.parts = Array.from({ length: 1100 }, () => ({ a: r() * 6.283, v: 0.15 + Math.pow(r(), 0.7) * 1.1, s: 0.8 + r() * 2.2, c: cols[Math.floor(r() * cols.length)], fy: 0.55 + r() * 0.45, sw: (r() - 0.5) * 1.6 }));
+  }
+  arm(ctx, pts, finger, w, col) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const path = (dx, dy) => { ctx.beginPath(); ctx.moveTo(pts[0][0] + dx, pts[0][1] + dy); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] + dx, pts[i][1] + dy); };
+    ctx.strokeStyle = 'rgba(80,55,35,0.35)'; ctx.lineWidth = w + 8; path(4, 10); ctx.stroke();
+    for (let i = 0; i < pts.length - 1; i++) {
+      ctx.strokeStyle = col; ctx.lineWidth = w * (1 - i / pts.length * 0.5);
+      ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+    }
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.ellipse(finger[0][0], finger[0][1], w * 0.42, w * 0.3, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 15;
+    ctx.beginPath(); ctx.moveTo(finger[0][0], finger[0][1]); ctx.quadraticCurveTo(finger[1][0], finger[1][1], finger[2][0], finger[2][1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,236,212,0.45)'; ctx.lineWidth = w * 0.22;
+    path(0, -w * 0.2); ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(finger[0][0], finger[0][1] - 4); ctx.quadraticCurveTo(finger[1][0], finger[1][1] - 4, finger[2][0], finger[2][1] - 3); ctx.stroke();
+  }
+  fresco(ctx) {
+    const g = ctx.createLinearGradient(0, -600, 0, 1500);
+    g.addColorStop(0, '#D8CBAE'); g.addColorStop(0.5, '#C9B48C'); g.addColorStop(1, '#A89070');
+    ctx.fillStyle = g; ctx.fillRect(-1400, -1000, 4240, 2900);
+    const cg = ctx.createRadialGradient(1260, 320, 30, 1260, 320, 460);
+    cg.addColorStop(0, 'rgba(163,70,58,0.85)'); cg.addColorStop(0.7, 'rgba(163,70,58,0.35)'); cg.addColorStop(1, 'rgba(163,70,58,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(1260, 320, 520, 330, -0.2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(120,104,72,0.85)'; ctx.beginPath(); ctx.ellipse(180, 930, 760, 280, 0.05, 0, 6.283); ctx.fill();
+    this.arm(ctx, [[-160, 650], [170, 610], [420, 530], [600, 474]], [[600, 474], [650, 466], [700, 455]], 66, '#E2B48C');
+    this.arm(ctx, [[1680, 290], [1320, 345], [1010, 418], [830, 444]], [[830, 444], [790, 447], [742, 450]], 62, '#DDAE86');
+  }
+  atom(ctx, x, y, s, t, alpha, dir) {
+    if (alpha <= 0) return;
+    ctx.save(); ctx.globalAlpha = alpha;
+    const gl = ctx.createRadialGradient(x, y, 0, x, y, 190 * s);
+    gl.addColorStop(0, 'rgba(244,222,156,0.38)'); gl.addColorStop(1, 'rgba(244,222,156,0)');
+    ctx.fillStyle = gl; ctx.fillRect(x - 190 * s, y - 190 * s, 380 * s, 380 * s);
+    if (this.atomImg && this.atomImg.complete && this.atomImg.naturalWidth) {
+      const sz = 300 * s;
+      ctx.save(); ctx.globalCompositeOperation = 'source-over';
+      ctx.translate(x, y); ctx.rotate(t * 0.35 * dir + (dir < 0 ? 0.5 : 0));
+      if (dir < 0) ctx.scale(-1, 1);
+      ctx.drawImage(this.atomImg, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+      ctx.globalCompositeOperation = 'lighter';
+    }
+    const nc = ctx.createRadialGradient(x, y, 0, x, y, 30 * s);
+    nc.addColorStop(0, '#FFFFFF'); nc.addColorStop(0.45, '#F4DE9C'); nc.addColorStop(1, 'rgba(201,162,74,0)');
+    ctx.fillStyle = nc; ctx.beginPath(); ctx.arc(x, y, 30 * s, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+  draw(ctx, p, t) {
+    const W = 1440, H = 900, CX = 720, CY = 450;
+    const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    const seg = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    ctx.clearRect(0, 0, W, H);
+    const bgA = sm(seg(0.52, 0.545)) * (1 - sm(seg(0.88, 0.96)));
+    if (bgA > 0) { ctx.globalAlpha = bgA; ctx.fillStyle = '#0E1630'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    const z = p < 0.3 ? 1 + 0.6 * sm(p / 0.3) : 1.6 * Math.pow(26, sm(seg(0.3, 0.5)));
+    const fres = 0;
+    if (fres > 0) {
+      const ang = (1 - sm(seg(0, 0.28))) * 0.5;
+      ctx.save(); ctx.globalAlpha = fres * bgA;
+      ctx.translate(CX, CY);
+      ctx.transform(Math.cos(ang), Math.sin(ang) * 0.22, -Math.sin(ang) * 0.12, 1, 0, 0);
+      ctx.scale(z, z); ctx.translate(-CX, -CY);
+      this.fresco(ctx);
+      ctx.restore();
+    }
+    const dA = 0;
+    if (dA > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      const k = 0.25 * Math.pow(z, 0.75);
+      for (const d of this.dust) {
+        const x = CX + d.x * W * k * 0.5, y = CY + d.y * H * k * 0.5;
+        if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
+        ctx.fillStyle = 'rgba(' + d.c + ',' + dA * (0.35 + 0.35 * Math.sin(t * 2 + d.p)) + ')';
+        ctx.fillRect(x, y, d.s, d.s);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    const aA = 0;
+    const as = 0.45 + 0.55 * sm(seg(0.49, 0.58));
+    const dd = 260 * (1 - sm(seg(0.53, 0.61)));
+    const OX = 732.9, OY = 464.7;
+    const mv = sm(seg(0.53, 0.6)), ax = OX + (CX - OX) * mv, ay = OY + (CY - OY) * mv;
+    ctx.globalCompositeOperation = 'lighter';
+    this.atom(ctx, ax - dd, ay + dd * 0.04, as, t, aA, 1);
+    this.atom(ctx, ax + dd, ay - dd * 0.04, as, t + 1.3, aA, -1);
+    const pre = 0.5 * sm(seg(0.58, 0.62));
+    const post = 0;
+    const gr = p < 0.62 ? 60 + pre * 160 : 520 - sm(seg(0.62, 0.92)) * 380;
+    if (post > 0) {
+      const gx = p < 0.62 ? ax : CX, gy = p < 0.62 ? ay : CY;
+      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      g.addColorStop(0, 'rgba(255,252,240,' + post + ')'); g.addColorStop(0.25, 'rgba(244,222,156,' + post * 0.6 + ')'); g.addColorStop(1, 'rgba(201,162,74,0)');
+      ctx.fillStyle = g; ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+    }
+    const q = seg(0.62, 0.7);
+    const vis = sm(seg(0.525, 0.54)) * (1 - sm(seg(0.88, 0.96)));
+    if (vis > 0 && this.bangImg && this.bangImg.complete && this.bangImg.naturalWidth) {
+      const sc = p < 0.6 ? 0.12 + 0.88 * sm(seg(0.53, 0.6)) : 1 + 0.6 * seg(0.6, 0.96);
+      const rot = -0.9 * (1 - sm(seg(0.53, 0.6))) + 0.25 * seg(0.6, 0.96);
+      const bw = 1672 * 1.15 * sc, bh = 941 * 1.15 * sc;
+      ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = vis;
+      ctx.translate(CX, CY); ctx.rotate(rot); ctx.drawImage(this.bangImg, -bw / 2, -bh / 2, bw, bh);
+      ctx.restore(); ctx.globalCompositeOperation = 'lighter';
+    }
+    if (p >= 0.62) {
+      const rl = sm(seg(0.62, 0.72)), ra = 1 - sm(seg(0.66, 0.84));
+      if (false) {
+        for (const r of this.rays) {
+          const len = r.l * 1300 * rl, ang = r.a + rl * 0.12;
+          const ex = CX + Math.cos(ang) * len, ey = CY + Math.sin(ang) * len;
+          const lg = ctx.createLinearGradient(CX, CY, ex, ey);
+          lg.addColorStop(0, 'rgba(255,246,222,' + 0.55 * ra * r.b + ')');
+          lg.addColorStop(0.4, 'rgba(232,196,120,' + 0.35 * ra * r.b + ')');
+          lg.addColorStop(1, 'rgba(201,162,74,0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath(); ctx.moveTo(CX, CY);
+          ctx.lineTo(CX + Math.cos(ang - r.w) * len * 0.5, CY + Math.sin(ang - r.w) * len * 0.5);
+          ctx.lineTo(ex, ey);
+          ctx.lineTo(CX + Math.cos(ang + r.w) * len * 0.5, CY + Math.sin(ang + r.w) * len * 0.5);
+          ctx.closePath(); ctx.fill();
+        }
+        const fw = 1500 * rl;
+        for (const [h, a2, col] of [[28, 0.3, '232,196,120'], [10, 0.85, '255,244,215'], [3, 0.6, '143,176,232']]) {
+          const hg = ctx.createLinearGradient(CX - fw / 2, 0, CX + fw / 2, 0);
+          hg.addColorStop(0, 'rgba(' + col + ',0)'); hg.addColorStop(0.5, 'rgba(' + col + ',' + a2 * ra + ')'); hg.addColorStop(1, 'rgba(' + col + ',0)');
+          ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(CX, CY, Math.max(1, fw / 2), h * (0.6 + 0.4 * rl), 0, 0, 6.283); ctx.fill();
+        }
+      }
+      const qs = seg(0.62, 0.74);
+      if (false) {
+        const rr = 20 + Math.pow(qs, 0.7) * 1250;
+        ctx.save(); ctx.shadowBlur = 40;
+        ctx.shadowColor = 'rgba(244,222,156,' + (1 - qs) + ')';
+        ctx.strokeStyle = 'rgba(255,240,205,' + 0.75 * (1 - qs) + ')'; ctx.lineWidth = 1.5 + 6 * (1 - qs);
+        ctx.beginPath(); ctx.arc(CX, CY, rr, 0, 6.283); ctx.stroke();
+        ctx.shadowColor = 'rgba(46,79,160,' + (1 - qs) + ')';
+        ctx.strokeStyle = 'rgba(143,176,232,' + 0.45 * (1 - qs) + ')'; ctx.lineWidth = 1 + 3 * (1 - qs);
+        ctx.beginPath(); ctx.arc(CX, CY, rr * 0.82, 0, 6.283); ctx.stroke();
+        ctx.restore();
+      }
+      const q2 = seg(0.62, 0.96);
+      if (false) {
+        const ease = 1 - Math.pow(1 - q2, 3), e0 = 1 - Math.pow(1 - Math.max(0, q2 - 0.025), 3), pa = 1 - sm(seg(0.8, 0.96));
+        ctx.lineCap = 'round';
+        for (const pt of this.parts) {
+          const tw = 0.55 + 0.45 * Math.sin(t * 4 + pt.a * 13);
+          const a1 = pt.a + pt.sw * ease, a0 = pt.a + pt.sw * e0;
+          const d1 = pt.v * ease * 950, d0 = pt.v * e0 * 950;
+          const x1 = CX + Math.cos(a1) * d1, y1 = CY + Math.sin(a1) * d1 * pt.fy;
+          const x0 = CX + Math.cos(a0) * d0, y0 = CY + Math.sin(a0) * d0 * pt.fy;
+          ctx.strokeStyle = 'rgba(' + pt.c + ',' + pa * 0.8 * tw + ')'; ctx.lineWidth = pt.s * 0.8;
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        }
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const flIn = sm(seg(0.47, 0.53)), fl = flIn * (1 - sm(seg(0.53, 0.545)));
+    if (fl > 0) {
+      const fr = 40 + 300 * flIn;
+      const fm = sm(seg(0.53, 0.57)), fx = OX + (CX - OX) * fm, fy = OY + (CY - OY) * fm;
+      const mk = (a) => {
+        const g2 = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr);
+        g2.addColorStop(0, 'rgba(255,250,235,' + a + ')');
+        g2.addColorStop(0.2, 'rgba(255,224,150,' + a + ')');
+        g2.addColorStop(0.55, 'rgba(235,180,90,' + a * 0.55 + ')');
+        g2.addColorStop(1, 'rgba(201,162,74,0)');
+        return g2;
+      };
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = mk(fl * 0.9); ctx.fillRect(0, 0, W, H);
+      const cov = 0;
+      ctx.globalCompositeOperation = 'source-over';
+      if (cov > 0) { ctx.fillStyle = mk(cov); ctx.fillRect(0, 0, W, H); }
+    }
+    if (p >= 0.51 && p < 0.56) {
+      const f = p < 0.53 ? sm(seg(0.51, 0.53)) : 1 - sm(seg(0.53, 0.555));
+      ctx.globalCompositeOperation = 'lighter';
+      const FR = p < 0.53 ? 60 + 1400 * sm(seg(0.51, 0.53)) : 1460 - 600 * sm(seg(0.53, 0.555));
+      const fg = ctx.createRadialGradient(CX, CY, 0, CX, CY, FR);
+      fg.addColorStop(0, 'rgba(255,250,236,' + Math.min(1, f * 1.6) + ')');
+      fg.addColorStop(0.55, 'rgba(255,226,160,' + Math.min(1, f * 1.3) + ')');
+      fg.addColorStop(1, 'rgba(240,190,110,0)');
+      ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  componentDidMount() {
+    this.init();
+    const t0 = performance.now();
+    const loop = (now) => {
+      this.raf = requestAnimationFrame(loop);
+      if (!this.cv) return;
+      if (this.state.auto && this.sc) {
+        const m = this.max();
+        this.sc.scrollTop = Math.min(m, this.sc.scrollTop + m / (10 * 60));
+        if (this.sc.scrollTop >= m - 1) this.setState({ auto: false });
+      }
+      const target = this.sc ? this.sc.scrollTop / this.max() : 0;
+      this.p += (target - this.p) * 0.12;
+      if (Math.abs(target - this.p) < 0.0005) this.p = target;
+      const p = this.p, t = (now - t0) / 1000;
+      if (this.vid) {
+        const v = this.vid, dur = v.duration || 8;
+        const q = Math.max(0, Math.min(1, p / 0.44));
+        const K = [[0, 0], [0.38, 2.0], [0.633, 2.8], [1, dur - 0.05]];
+        let tv = 0;
+        for (let i = 1; i < K.length; i++) { if (q <= K[i][0]) { const a = K[i - 1], b = K[i]; tv = a[1] + (b[1] - a[1]) * (q - a[0]) / (b[0] - a[0]); break; } }
+        if (v.seeking) { this.seekT = this.seekT || now; if (now - this.seekT > 400) this.seekT = 0; } else this.seekT = 0;
+        if (v.readyState >= 1 && (!v.seeking || this.seekT === 0) && Math.abs(v.currentTime - tv) > 0.02 && isFinite(tv)) v.currentTime = tv;
+        const sm2 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+        const sg = (a, b) => (p - a) / (b - a);
+        if (this.zm) {
+          const zu = Math.max(0, Math.min(1, (p - 0.30) / 0.23));
+          const Z = Math.pow(40, Math.pow(zu, 1.6));
+          this.zm.style.transform = 'scale(' + Z + ')';
+          this.zm.style.opacity = String(1 - sm2(sg(0.525, 0.545)));
+          if (!this.l1) { this.l1 = this.zm.querySelector('[data-l="1"]'); this.l2 = this.zm.querySelector('[data-l="2"]'); }
+          if (this.l1) this.l1.style.opacity = String(sm2(sg(0.43, 0.45)));
+          if (this.l2) this.l2.style.opacity = String(sm2((Z - 7) / 6));
+        }
+      }
+      const label = p < 0.3 ? 0 : p < 0.5 ? 1 : p < 0.53 ? 2 : p < 0.62 ? 3 : 4;
+      const st = { skip: p < 0.9, hint: p < 0.02, replay: p > 0.97, label };
+      if (st.skip !== this.state.skip || st.hint !== this.state.hint || st.replay !== this.state.replay || st.label !== this.state.label) this.setState(st);
+      const ctx = this.cv.getContext('2d');
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      this.draw(ctx, p, t);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  renderVals() {
+    const labels = ['① 천지창조 — 신 쪽으로 돌며 손끝으로', '② 손끝 빛 속으로', '③ 손끝의 빛이 커짐', '④ 닿는 순간 빛이 터짐', '⑤ 빛이 별이 되고 우주가 열림'];
+    return {
+      setCanvas: this.setCanvas, setScroller: this.setScroller, setVideo: this.setVideo, setZoom: this.setZoom,
+      skip: this.skip, replay: this.replay, toggleAuto: this.toggleAuto,
+      showSkip: this.state.skip, showHint: this.state.hint, showReplay: this.state.replay,
+      showAuto: !this.state.replay || this.state.auto, autoLabel: this.state.auto ? '멈추기' : '자동으로 보기',
+      showLabel: (this.props.showLabels ?? true) && !this.state.replay, sceneLabel: labels[this.state.label]
+    };
+  }
+}
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage');
+  const fit = () => { const s = Math.min(innerWidth / 1440, innerHeight / 900); stage.style.transform = 'scale(' + s + ')'; };
+  addEventListener('resize', fit); fit();
+
+  const uni = new Universe({ speed: 2, orbitLines: true });
+  uni.setCanvas($('uniCanvas'));
+  uni.onUpdate = () => {
+    const v = uni.renderVals(), card = $('card');
+    card.classList.toggle('hide', !v.hasHover);
+    card.style.left = v.cardX + 'px'; card.style.top = v.cardY + 'px';
+    $('cCode').textContent = v.cardCode; $('cTitle').textContent = v.cardTitle; $('cType').textContent = v.cardType;
+    $('scroller').style.cursor = v.cursor;
+  };
+  uni.componentDidMount();
+
+  const intro = new Intro({ showLabels: false });
+  intro.setCanvas($('introCanvas'));
+  intro.setScroller($('scroller'));
+  intro.setZoom($('zoom'));
+  const vid = $('vid'); intro.vid = vid; vid.muted = true;
+  fetch(vid.getAttribute('src')).then((r) => r.blob()).then((b) => { vid.src = URL.createObjectURL(b); vid.load(); }).catch(() => {});
+  intro.onUpdate = () => {
+    const v = intro.renderVals();
+    $('bSkip').classList.toggle('hide', !v.showSkip);
+    $('bHint').classList.toggle('hide', !v.showHint);
+    $('bAuto').classList.toggle('hide', !v.showAuto);
+    $('bAuto').textContent = v.autoLabel;
+    $('bReplay').classList.toggle('hide', !v.showReplay);
+    $('uniUi').style.opacity = v.showReplay ? '1' : '0';
+  };
+  $('bSkip').onclick = intro.skip; $('bAuto').onclick = intro.toggleAuto; $('bReplay').onclick = intro.replay;
+  intro.componentDidMount(); intro.onUpdate();
+
+  const sc = $('scroller');
+  sc.addEventListener('mousemove', (e) => { if (intro.p > 0.95) uni.onMove({ clientX: e.clientX, clientY: e.clientY, currentTarget: $('uniCanvas') }); });
+  sc.addEventListener('mouseleave', () => uni.onLeave());
+})();
+</script>
+</body>
+</html>
