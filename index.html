@@ -744,19 +744,16 @@ class Intro extends DCLogic {
         }
         ctx.globalCompositeOperation = 'source-over';
       }
-      if (fl > 0) {
-        const fr = 80 + 220 * fl, mm = gmix;
-        const c0 = mm < 0.5 ? '230,240,255' : '255,240,205', c1 = mm < 0.5 ? '150,190,255' : '244,200,120';
-        const g = ctx.createRadialGradient(SX, SY, 0, SX, SY, fr);
-        g.addColorStop(0, 'rgba(' + c0 + ',' + Math.min(1, 1.3 * fl) + ')'); g.addColorStop(0.4, 'rgba(' + c1 + ',' + 0.6 * fl + ')'); g.addColorStop(1, 'rgba(' + c1 + ',0)');
+      const w = sm(seg(0.585, 0.63)), warm = sm(seg(0.62, 0.66));
+      if (w > 0) {
+        const cr = 255, cg = Math.round(253 - 13 * warm), cb = Math.round(248 - 38 * warm);
+        const col = cr + ',' + cg + ',' + cb;
+        const R = 300 + 1500 * w, pk = Math.min(1, 1.6 * w);
+        const g = ctx.createRadialGradient(SX, SY, 0, SX, SY, R);
+        for (let i = 0; i <= 12; i++) { const x = i / 12; g.addColorStop(x, 'rgba(' + col + ',' + (pk * Math.exp(-4.5 * x * x) * (1 - x)).toFixed(4) + ')'); }
         ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
-      }
-      if (burst > 0) {
-        const rad = 200 * Math.exp(3.4 * burst);
-        const g = ctx.createRadialGradient(SX, SY, 0, SX, SY, rad);
-        g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.35, 'rgba(255,226,160,' + (0.7 + 0.3 * burst) + ')'); g.addColorStop(1, 'rgba(240,190,110,0)');
-        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = 'rgba(255,246,225,' + Math.pow(burst, 3) + ')'; ctx.fillRect(0, 0, W, H);
+        const cover = sm(seg(0.6, 0.637));
+        if (cover > 0) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(' + col + ',' + cover + ')'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
       }
       return;
     }
@@ -775,7 +772,7 @@ class Intro extends DCLogic {
         ctx.translate(bx, by); ctx.rotate(rot); ctx.drawImage(this.bangImg, -bw / 2, -bh / 2, bw, bh); ctx.restore();
       }
     }
-    if (bp < 1) { ctx.globalAlpha = out; ctx.fillStyle = 'rgba(255,246,225,' + Math.pow(1 - bp, 2) + ')'; ctx.fillRect(0, 0, W, H); }
+    if (bp < 1) { ctx.globalAlpha = out; ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(255,240,210,' + Math.pow(1 - bp, 2) + ')'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = 1;
   }
   componentDidMount() {
