@@ -691,7 +691,7 @@ class Intro extends DCLogic {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (p < 0.5) return;
     const kz = 1 + 0.05 * sm(seg(0.5, 0.76));
-    const SX = 732.9 + (735 - 732.9) * kz, SY = 464.7 + (472 - 464.7) * kz;
+    const SX = 732.9 + (729 - 732.9) * kz, SY = 464.7 + (460 - 464.7) * kz;
     const gr0 = sm(seg(0.5, 0.72));
     const fl = seg(0.7, 0.74), gmix = sm(seg(0.715, 0.735)), burst = seg(0.735, 0.78);
     if (p < 0.78) {
@@ -748,7 +748,7 @@ class Intro extends DCLogic {
     if (ok(this.bangImg)) {
       const e = 1 - Math.pow(1 - bp, 3);
       const sc = (0.55 + 0.5 * e) * Math.exp(2.6 * zi * zi);
-      const bx = 735 + (720 - 735) * zi, by = 472 + (450 - 472) * zi, rot = -t * 0.2 - 1.1 * seg(0.78, 0.93);
+      const bx = 729 + (720 - 729) * zi, by = 460 + (450 - 460) * zi, rot = -t * 0.2 - 1.1 * seg(0.78, 0.93);
       const copies = zi > 0 ? 4 : 1;
       for (let j = 0; j < copies; j++) {
         const s2 = sc * (1 + 0.28 * zi * j / 3), bw = 1600 * 1.05 * s2, bh = 900 * 1.05 * s2 * 941 / 941;
