@@ -500,7 +500,7 @@ class Universe extends DCLogic {
     if (!this.logoImg) { this.logoImg = new Image(); this.logoImg.src = 'ediya_logo.png'; }
     const L = this.logoImg; if (!(L.complete && L.naturalWidth)) return;
     const rx = R * 1.8, ry = R * 0.46, tilt = -0.2, N = 64, lw = L.naturalWidth, lh = L.naturalHeight;
-    const ct = Math.cos(tilt), st = Math.sin(tilt), rot = -t * 0.3, th = R * 0.24;
+    const ct = Math.cos(tilt), st = Math.sin(tilt), rot = t * 0.3, th = R * 0.24;
     ctx.save();
     ctx.translate(x, y); ctx.rotate(tilt);
     ctx.strokeStyle = 'rgba(236,226,204,' + (front ? 0.82 : 0.4) + ')'; ctx.lineWidth = th * 1.4;
@@ -511,7 +511,7 @@ class Universe extends DCLogic {
     for (let rep = 0; rep < 2; rep++) for (let j = 0; j < N; j++) {
       const ang = rot + rep * Math.PI - (j / N) * Math.PI * 0.92;
       const sn = Math.sin(ang);
-      if ((sn >= 0) !== front) continue;
+      if (!front || sn < 0) continue;
       const ex = Math.cos(ang) * rx, ey = sn * ry;
       const px = x + ex * ct - ey * st, py = y + ex * st + ey * ct;
       const dx = Math.sin(ang) * rx, dy = -Math.cos(ang) * ry, tx = dx * ct - dy * st, ty = dx * st + dy * ct;
@@ -690,11 +690,11 @@ class Intro extends DCLogic {
     ctx.clearRect(0, 0, W, H);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (p < 0.5) return;
-    const kz = 1 + 0.05 * sm(seg(0.5, 0.76));
-    const SX = 732.9 + (729 - 732.9) * kz, SY = 464.7 + (460 - 464.7) * kz;
-    const gr0 = sm(seg(0.5, 0.72));
-    const fl = seg(0.7, 0.74), gmix = sm(seg(0.715, 0.735)), burst = seg(0.735, 0.78);
-    if (p < 0.78) {
+    const kz = 1 + 0.05 * sm(seg(0.5, 0.64));
+    const SX = 732.9 + (723 - 732.9) * kz, SY = 464.7 + (450 - 464.7) * kz;
+    const gr0 = sm(seg(0.5, 0.59));
+    const fl = seg(0.585, 0.62), gmix = sm(seg(0.6, 0.615)), burst = seg(0.615, 0.66);
+    if (p < 0.66) {
       const arcA = sm(seg(0.5, 0.515)) * (1 - gmix);
       if (arcA > 0) {
         const A = this.arc || (this.arc = { t: -1, k: 1, segs: [], g: -1 });
@@ -741,14 +741,14 @@ class Intro extends DCLogic {
       }
       return;
     }
-    const bp = seg(0.78, 0.84), zi = seg(0.84, 0.93), out = 1 - sm(seg(0.89, 0.93));
+    const bp = seg(0.66, 0.72), zi = seg(0.72, 0.83), out = 1 - sm(seg(0.79, 0.83));
     if (out <= 0) return;
     ctx.globalAlpha = out;
     ctx.fillStyle = '#0E1630'; ctx.fillRect(0, 0, W, H);
     if (ok(this.bangImg)) {
       const e = 1 - Math.pow(1 - bp, 3);
       const sc = (0.55 + 0.5 * e) * Math.exp(2.6 * zi * zi);
-      const bx = 729 + (720 - 729) * zi, by = 460 + (450 - 460) * zi, rot = -t * 0.2 - 1.1 * seg(0.78, 0.93);
+      const bx = 723 + (720 - 723) * zi, by = 450 + (450 - 450) * zi, rot = -t * 0.2 - 1.1 * seg(0.66, 0.83);
       const copies = zi > 0 ? 4 : 1;
       for (let j = 0; j < copies; j++) {
         const s2 = sc * (1 + 0.28 * zi * j / 3), bw = 1600 * 1.05 * s2, bh = 900 * 1.05 * s2 * 941 / 941;
@@ -786,25 +786,25 @@ class Intro extends DCLogic {
         const sg = (a, b) => (p - a) / (b - a);
         if (this.zm) {
           const zu = Math.max(0, Math.min(1, (p - 0.30) / 0.23));
-          const Z = Math.min(16, Math.pow(40, Math.pow(zu, 1.6))) * (1 + 0.05 * sm2(sg(0.5, 0.76)));
+          const Z = Math.min(16, Math.pow(40, Math.pow(zu, 1.6))) * (1 + 0.05 * sm2(sg(0.5, 0.64)));
           this.zm.style.transform = 'scale(' + Z + ')';
-          this.zm.style.opacity = String(1 - sm2(sg(0.772, 0.782)));
-          this.zm.style.visibility = p > 0.79 ? 'hidden' : 'visible';
+          this.zm.style.opacity = String(1 - sm2(sg(0.652, 0.662)));
+          this.zm.style.visibility = p > 0.67 ? 'hidden' : 'visible';
           if (!this.l1) { this.l1 = this.zm.querySelector('[data-l="1"]'); this.l2 = this.zm.querySelector('[data-l="2"]'); }
           if (this.l1) this.l1.style.opacity = String(sm2(sg(0.43, 0.45)));
           if (this.l2) this.l2.style.opacity = '0';
         }
       }
       const label = p < 0.3 ? 0 : p < 0.5 ? 1 : p < 0.53 ? 2 : p < 0.62 ? 3 : 4;
-      const st = { skip: p < 0.9, hint: p < 0.02, replay: p > 0.97, label };
+      const st = { skip: p < 0.84, hint: p < 0.02, replay: p > 0.86, label };
       if (st.skip !== this.state.skip || st.hint !== this.state.hint || st.replay !== this.state.replay || st.label !== this.state.label) this.setState(st);
       if (this.uni) {
-        this.uni.active = p > 0.8;
-        const u = Math.max(0, Math.min(1, (p - 0.89) / 0.08)), S = 3 - 2 * (1 - Math.pow(1 - u, 3));
+        this.uni.active = p > 0.68;
+        const u = Math.max(0, Math.min(1, (p - 0.79) / 0.08)), S = 3 - 2 * (1 - Math.pow(1 - u, 3));
         if (this.uniS !== S) { this.uniS = S; this.uni.cv.style.transform = S === 1 ? '' : 'scale(' + S + ')'; }
       }
-      if (p > 0.95 && this.drewEnd) return;
-      this.drewEnd = p > 0.95;
+      if (p > 0.86 && this.drewEnd) return;
+      this.drewEnd = p > 0.86;
       const ctx = this.cv.getContext('2d');
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       this.draw(ctx, p, t);
@@ -861,7 +861,7 @@ class Intro extends DCLogic {
   intro.componentDidMount(); intro.onUpdate();
 
   const sc = $('scroller');
-  sc.addEventListener('mousemove', (e) => { if (intro.p > 0.95) uni.onMove({ clientX: e.clientX, clientY: e.clientY, currentTarget: $('uniCanvas') }); });
+  sc.addEventListener('mousemove', (e) => { if (intro.p > 0.86) uni.onMove({ clientX: e.clientX, clientY: e.clientY, currentTarget: $('uniCanvas') }); });
   sc.addEventListener('mouseleave', () => uni.onLeave());
 })();
 </script>
