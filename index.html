@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;background:#0E1630;overflow:hidden}
   </div>
   <div id="uniUi" class="layer" style="pointer-events:none;opacity:0;transition:opacity .4s">
     <div style="position:absolute;left:48px;top:36px;right:48px;display:flex;justify-content:space-between;align-items:center">
-      <p style="margin:0;font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600;letter-spacing:.04em">MUA</p>
+
       <span></span>
     </div>
     <div id="card" class="hide" style="position:absolute;width:210px;box-sizing:border-box;padding:16px 18px;border:1px solid rgba(201,162,74,.6);border-radius:12px;background:rgba(14,22,48,.9);display:flex;flex-direction:column;gap:4px">
@@ -42,7 +42,6 @@ html,body{margin:0;height:100%;background:#0E1630;overflow:hidden}
       <p id="cType" style="margin:0;font-size:12px;color:#B8C0D6"></p>
       <p style="margin:6px 0 0;font-size:12px;color:#C9A24A">상세 페이지 준비 중</p>
     </div>
-    <p style="position:absolute;left:48px;bottom:36px;margin:0;font-size:13px;color:#B8C0D6">행성에 마우스를 올리면 궤도가 멈춰요</p>
   </div>
   <button id="bSkip" type="button" class="pill" style="right:48px;top:36px;border:1px solid rgba(242,238,232,.4);background:rgba(14,22,48,.35)">건너뛰기</button>
   <div id="bHint" style="position:absolute;left:0;right:0;bottom:56px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none">
@@ -50,9 +49,9 @@ html,body{margin:0;height:100%;background:#0E1630;overflow:hidden}
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2EEE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
   </div>
   <button id="bAuto" type="button" class="pill" style="right:48px;bottom:36px;border:1px solid rgba(201,162,74,.6);background:rgba(14,22,48,.6)">자동으로 보기</button>
-  <button id="bReplay" type="button" class="pill hide" style="left:50%;bottom:84px;transform:translateX(-50%);border:1px solid rgba(201,162,74,.7);background:rgba(14,22,48,.7)">
+  <button id="bReplay" type="button" class="pill hide" style="right:48px;bottom:36px;border:1px solid rgba(201,162,74,.7);background:rgba(14,22,48,.7)">
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-    처음부터 다시 보기
+    처음으로
   </button>
 </div></div>
 <script>
@@ -61,7 +60,7 @@ class Universe extends DCLogic {
   constructor(...args) {
     super(...args);
     this.state = { hover: -1, cardX: 0, cardY: 0 };
-    this.CX = 720; this.CY = 450; this.FL = 0.4;
+    this.CX = 720; this.CY = 450; this.FL = 0.42;
     this.mx = 0; this.my = 0; this.tmx = 0; this.tmy = 0;
     const P = {
       cobalt: { deep: [[20, 34, 79], [29, 53, 112]], mid: [[46, 79, 160], [61, 99, 191], [63, 127, 140]], light: [[92, 127, 208], [143, 176, 232]], acc: [[201, 162, 74], [227, 196, 110], [244, 222, 156]], acc2: [[242, 238, 232]] },
@@ -72,16 +71,14 @@ class Universe extends DCLogic {
       violet: { deep: [[40, 30, 70], [55, 40, 90]], mid: [[90, 70, 140], [110, 90, 160]], light: [[170, 150, 210], [210, 195, 230]], acc: [[201, 162, 74]], acc2: [[242, 238, 232]] }
     };
     this.cfg = [
-      { name: '코발트 소용돌이', type: '대표 프로젝트 · 금빛 고리', R: 60, orbit: 235, ph: 0.6, tilt: 0.32, spin: 0.12, vort: 6, bands: 0, wave: 0.45, seed: 11, base: ['#1D3570', '#3D63BF', '#14224F'], atmo: '143,176,232', P: P.cobalt,
-        ring: { n: 2600, r0: 1.34, r1: 1.86, tilt: 0.42, roll: -0.12, a: 0.75, cols: ['227,196,110', '242,238,232', '143,176,232'] } },
-      { name: '금빛 가스', type: '줄무늬와 붉은 폭풍', R: 54, orbit: 355, ph: 2.9, tilt: 0.18, spin: 0.2, vort: 2, bands: 9, wave: 0.15, seed: 23, base: ['#8C6428', '#C9A24A', '#6E4E1E'], atmo: '244,222,156', P: P.gold, ring: null },
-      { name: '청록 얼음', type: '기울어진 희미한 고리', R: 44, orbit: 475, ph: 4.6, tilt: 0.5, spin: 0.14, vort: 2, bands: 6, wave: 0.25, seed: 53, base: ['#143750', '#2E6A86', '#0E2838'], atmo: '150,220,225', P: P.teal,
-        ring: { n: 700, r0: 1.4, r1: 1.72, tilt: 0.78, roll: 0.55, a: 0.45, cols: ['180,230,230', '242,238,232'] } },
-      { name: '크림 진주', type: '얇은 진주 고리', R: 40, orbit: 595, ph: 1.4, tilt: 0.28, spin: 0.09, vort: 2, bands: 4, wave: 0.2, seed: 41, base: ['#D6D0C6', '#F2EEE8', '#B7AFA6'], atmo: '200,194,240', P: P.pearl,
-        ring: { n: 900, r0: 1.36, r1: 1.56, tilt: 0.3, roll: -0.25, a: 0.6, cols: ['242,238,232', '200,194,240', '246,184,200'] } },
-      { name: '진홍 사막', type: '붉은 암석', R: 32, orbit: 720, ph: 3.8, tilt: 0.4, spin: 0.16, vort: 3, bands: 0, wave: 0.3, seed: 37, base: ['#64180F', '#A3241E', '#3A0E0C'], atmo: '224,122,98', P: P.red, ring: null },
-      { name: '보랏빛 황혼', type: '작은 위성 하나', R: 26, orbit: 850, ph: 5.6, tilt: 0.35, spin: 0.22, vort: 3, bands: 0, wave: 0.35, seed: 67, base: ['#3C2C64', '#6E5A9C', '#281E46'], atmo: '190,170,230', P: P.violet, ring: null, moon: true }
+      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 12, orbit: 95, ph: 4.4, tilt: 0.5, spin: 0.14, vort: 2, bands: 6, wave: 0.25, seed: 53, base: ['#1E5A4A', '#3E8A70', '#123A30'], atmo: '150,220,190', P: P.teal, ring: null },
+      { title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'planet_bean.webp', R: 26, orbit: 225, ph: 0.1, logoRing: true },
+      { title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', R: 25, orbit: 290, ph: 2.3, spinImg: 0.08 },
+      { title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', R: 33, orbit: 355, ph: 0.85, sway: true },
+      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 22, orbit: 490, ph: 3.7, tilt: 0.32, spin: 0.12, vort: 6, bands: 0, wave: 0.45, seed: 11, base: ['#14506A', '#2E7A96', '#0E3448'], atmo: '143,200,232', P: P.cobalt, ring: null },
+      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 20, orbit: 630, ph: 5.0, tilt: 0.35, spin: 0.22, vort: 3, bands: 0, wave: 0.35, seed: 67, base: ['#4C3884', '#7E64BC', '#30245C'], atmo: '190,170,230', P: P.violet, ring: null }
     ];
+    this.ORB = [95, 160, 225, 290, 355, 420, 490, 560, 630];
     this.pos = this.cfg.map(() => ({ x: 0, y: 0, k: 1, d: 0 }));
     this.sc = this.cfg.map(() => 1);
     this.ot = 0; this.ov = 1; this.last = null;
@@ -202,6 +199,25 @@ class Universe extends DCLogic {
     const bctx = b.getContext('2d');
     return { off: Int32Array.from(off), uB: Float32Array.from(uB), vR: Int32Array.from(vR), nx: Float32Array.from(nx), ny: Float32Array.from(ny), nz: Float32Array.from(nz), al: Uint8Array.from(al), buf: b, bctx, img: bctx.createImageData(B, B), at: c.atmo.split(',').map(Number) };
   }
+  genSunMap(tex) {
+    const B = 220, h = B / 2, K = 0.85, ct = Math.cos(0.22), st = Math.sin(0.22);
+    const off = [], uB = [], vR = [], nz = [], ex = [];
+    for (let py = 0; py < B; py++) for (let px = 0; px < B; px++) {
+      const dx = (px + 0.5 - h) / h, dy = (py + 0.5 - h) / h, rr = Math.hypot(dx, dy);
+      if (rr > 1) continue;
+      let X = dx / K, Yd = dy / K, e = 0;
+      const r2 = X * X + Yd * Yd;
+      if (r2 > 1) { e = (rr - K) / (1 - K); const ri = Math.max(0.2, K - (rr - K) * 2.2) / K, r = Math.sqrt(r2); X = X / r * ri; Yd = Yd / r * ri; }
+      const Z = Math.sqrt(Math.max(0, 1 - X * X - Yd * Yd)), Y = -Yd;
+      const yp = Y * ct + Z * st, zp = -Y * st + Z * ct;
+      const lat = Math.asin(Math.max(-1, Math.min(1, yp))), lon = Math.atan2(zp, X);
+      off.push((py * B + px) * 4); uB.push((lon + Math.PI) / 6.2832 * tex.TW);
+      vR.push(Math.min(tex.TH - 1, Math.floor((0.5 - lat / Math.PI) * tex.TH)) * tex.TW);
+      nz.push(e > 0 ? 0 : Z); ex.push(e);
+    }
+    const b = document.createElement('canvas'); b.width = B; b.height = B; const bctx = b.getContext('2d');
+    return { off: Int32Array.from(off), uB: Float32Array.from(uB), vR: Int32Array.from(vR), nz: Float32Array.from(nz), ex: Float32Array.from(ex), buf: b, bctx, img: bctx.createImageData(B, B) };
+  }
   renderPlanet(pl, a, L) {
     const m = pl.map, td = pl.tex.d, TW = pl.tex.TW, o = m.img.data, at = m.at;
     const shift = a / 6.2832 * TW;
@@ -220,6 +236,7 @@ class Universe extends DCLogic {
   }
   init() {
     this.pl = this.cfg.map((c) => {
+      if (c.img) { const im = new Image(); im.src = c.img; return { c, im }; }
       const tex = this.genTex(c);
       const map = this.genMap(c, tex);
       const rnd = this.rng(c.seed + 999);
@@ -230,7 +247,7 @@ class Universe extends DCLogic {
       }) : null;
       return { c, tex, map, ring };
     });
-    this.makeNebula();
+    this.imgStars = [[290,100],[938,100],[1395,52],[1600,213],[307,378],[818,444],[1590,513],[963,645],[578,722],[400,776]].map(([x, y], i) => ({ x, y, p: i * 1.7, sp: 0.8 + (i % 4) * 0.35 }));
     const rnd = this.rng(7);
     this.stars = Array.from({ length: 300 }, () => ({ x: rnd() * 1440, y: rnd() * 900, r: 0.3 + rnd() * 1.1, p: rnd() * 6.28, c: rnd() < 0.2 ? '227,196,110' : '242,238,232' }));
     const big = [[70, 140], [1360, 150], [1300, 790], [140, 760], [1060, 90], [380, 80], [560, 830], [900, 840]];
@@ -267,90 +284,128 @@ class Universe extends DCLogic {
     }
     this.neb = c;
   }
+  makeCloud(W, H, cols, seed, ang) {
+    const r = this.rng(seed), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.lineCap = 'round';
+    const cx = W / 2, cy = H / 2, ca = Math.cos(ang), sa = Math.sin(ang);
+    const inside = (x, y) => { const dx = x - cx, dy = y - cy, u = (dx * ca + dy * sa) / (W * 0.42), v = (-dx * sa + dy * ca) / (H * 0.2); return Math.exp(-(u * u + v * v) * 1.6); };
+    g.filter = 'blur(3px)';
+    for (let i = 0; i < 1600; i++) {
+      let x = cx + (r() - 0.5) * W * 0.9, y = cy + (r() - 0.5) * H * 0.9;
+      const m = inside(x, y); if (m < 0.05 || r() > m + 0.15) continue;
+      const col = cols[Math.floor(r() * cols.length)];
+      g.strokeStyle = 'rgba(' + col + ',' + (0.1 + 0.22 * m * r()) + ')'; g.lineWidth = 3 + r() * 9;
+      g.beginPath(); g.moveTo(x, y);
+      let a = ang + (r() - 0.5) * 0.6; const n = 8, st = 8 + r() * 10;
+      for (let k = 0; k < n; k++) { a += (r() - 0.5) * 0.35 + 0.06; x += Math.cos(a) * st; y += Math.sin(a) * st; g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.filter = 'none';
+    g.globalCompositeOperation = 'destination-in';
+    g.save(); g.translate(cx, cy); g.rotate(ang); g.scale(1, (H * 0.36) / (W * 0.46));
+    const fm = g.createRadialGradient(0, 0, 0, 0, 0, W * 0.46);
+    fm.addColorStop(0, 'rgba(0,0,0,1)'); fm.addColorStop(0.55, 'rgba(0,0,0,0.85)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fm; g.fillRect(-W, -W, W * 2, W * 2); g.restore();
+    g.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 260; i++) {
+      const x = cx + (r() - 0.5) * W * 0.9, y = cy + (r() - 0.5) * H * 0.9, m = inside(x, y);
+      if (r() > m * 1.4) continue;
+      g.fillStyle = 'rgba(255,248,230,' + (0.25 + 0.5 * r()) + ')'; const z = 0.6 + r() * 1.6; g.fillRect(x, y, z, z);
+    }
+    return c;
+  }
   bg(ctx, t) {
-    ctx.fillStyle = '#0E1630'; ctx.fillRect(0, 0, 1440, 900);
-    ctx.save();
-    ctx.translate(720 - this.mx * 26, 450 - this.my * 18); ctx.rotate(t * 0.006);
-    ctx.globalAlpha = 0.5;
-    ctx.drawImage(this.neb, -900, -600);
-    ctx.globalAlpha = 1;
-    ctx.restore();
-    const vg = ctx.createRadialGradient(720, 450, 200, 720, 450, 900);
-    vg.addColorStop(0, 'rgba(14,22,48,0.15)'); vg.addColorStop(1, 'rgba(10,15,34,0.7)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, 1440, 900);
-    ctx.save(); ctx.translate(-this.mx * 12, -this.my * 8);
-    for (const s of this.stars) {
-      ctx.fillStyle = 'rgba(' + s.c + ',' + (0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.5 + s.p))) + ')';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
-    }
-    ctx.lineCap = 'round';
-    for (const b of this.big) {
-      const pulse = 0.75 + 0.25 * Math.sin(t * 1.2 + b.p);
-      for (let k = 3; k >= 1; k--) {
-        const r = k * 6 * pulse, segs = 5 + k * 3;
-        ctx.strokeStyle = k === 1 ? 'rgba(251,241,210,0.8)' : 'rgba(227,196,110,' + (0.5 / k) + ')';
-        ctx.lineWidth = 2.2;
-        for (let m = 0; m < segs; m++) {
-          const a0 = m / segs * 6.283 + t * 0.4 * b.d / k;
-          ctx.beginPath(); ctx.arc(b.x, b.y, r, a0, a0 + 6.283 / segs * 0.62); ctx.stroke();
-        }
+    ctx.fillStyle = '#0B1433'; ctx.fillRect(0, 0, 1440, 900);
+    if (!this.bgImg) { this.bgImg = new Image(); this.bgImg.src = 'bg.jpg'; }
+    const im = this.bgImg;
+    if (im.complete && im.naturalWidth) {
+      const IW = im.naturalWidth, IH = im.naturalHeight, sc = 1.22 * Math.max(1440 / IW, 900 / IH);
+      ctx.save();
+      ctx.translate(720 - this.mx * 22, 450 - this.my * 15); ctx.rotate(t * 0.003); ctx.scale(sc, sc); ctx.translate(-IW / 2, -IH / 2);
+      ctx.drawImage(im, 0, 0);
+      ctx.fillStyle = 'rgba(8,12,32,0.32)'; ctx.fillRect(0, 0, IW, IH);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const s of this.imgStars) {
+        const tw = 0.5 + 0.5 * Math.sin(t * s.sp + s.p), r = 9 + 6 * tw;
+        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
+        g.addColorStop(0, 'rgba(255,240,200,' + (0.35 + 0.4 * tw) + ')'); g.addColorStop(1, 'rgba(255,230,170,0)');
+        ctx.fillStyle = g; ctx.fillRect(s.x - r, s.y - r, r * 2, r * 2);
       }
-      ctx.fillStyle = '#FFFDF5';
-      ctx.beginPath(); ctx.arc(b.x, b.y, 2.4, 0, 6.283); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.restore();
+    }
+    if (!this.clouds) this.clouds = [['neb_gold.webp', 130, 120, 0, 0.62], ['neb_teal.webp', 1330, 110, 2, 0.55], ['neb_mag.webp', 140, 830, 4, 0.6]].map(([src, x, y, p, a]) => { const im = new Image(); im.src = src; return { im, x, y, p, a }; });
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const cl of this.clouds) {
+      if (!(cl.im.complete && cl.im.naturalWidth)) continue;
+      ctx.globalAlpha = cl.a * (0.82 + 0.18 * Math.sin(t * 0.22 + cl.p));
+      const dx = Math.sin(t * 0.05 + cl.p) * 10 - this.mx * 30, dy = Math.cos(t * 0.04 + cl.p) * 6 - this.my * 20;
+      ctx.save(); ctx.translate(cl.x + dx, cl.y + dy); ctx.rotate(Math.sin(t * 0.03 + cl.p) * 0.05);
+      ctx.drawImage(cl.im, -cl.im.naturalWidth * 0.42, -cl.im.naturalHeight * 0.42, cl.im.naturalWidth * 0.84, cl.im.naturalHeight * 0.84);
+      ctx.restore();
     }
     ctx.restore();
+    const vg = ctx.createRadialGradient(720, 450, 250, 720, 450, 900);
+    vg.addColorStop(0, 'rgba(10,16,40,0)'); vg.addColorStop(1, 'rgba(6,10,26,0.55)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, 1440, 900);
   }
   orbits(ctx, t) {
     const CX = this.cx, CY = this.cy, FL = this.FL;
-    ctx.lineCap = 'round';
-    this.cfg.forEach((c, i) => {
-      const segs = Math.round(c.orbit / 7);
-      const hv = this.state.hover === i;
-      ctx.strokeStyle = hv ? 'rgba(227,196,110,0.6)' : 'rgba(242,238,232,0.22)';
-      ctx.lineWidth = hv ? 2 : 1.6;
-      for (let m = 0; m < segs; m++) {
-        const a0 = m / segs * 6.283 + t * 0.03 * (i % 2 ? -1 : 1);
-        const a1 = a0 + 6.283 / segs * 0.55;
-        ctx.beginPath();
-        ctx.ellipse(CX, CY, c.orbit, c.orbit * FL, 0, a0, a1);
-        ctx.stroke();
-      }
+    const hvOrb = this.state.hover >= 0 ? this.cfg[this.state.hover].orbit : -1;
+    ctx.save(); ctx.setLineDash([9, 10]);
+    this.ORB.forEach((o, i) => {
+      const hv = o === hvOrb;
+      ctx.lineDashOffset = -t * (i % 2 ? 3 : -2);
+      ctx.strokeStyle = hv ? 'rgba(227,196,110,0.7)' : 'rgba(242,238,232,' + (i % 2 ? 0.2 : 0.32) + ')';
+      ctx.lineWidth = hv ? 1.6 : 1;
+      ctx.beginPath(); ctx.ellipse(CX, CY, o, o * FL, 0, 0, 6.283); ctx.stroke();
     });
+    ctx.restore();
   }
   starGlow(ctx, t) {
     const CX = this.cx, CY = this.cy;
-    const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 560);
+    const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 330);
     g.addColorStop(0, 'rgba(255,248,225,0.75)'); g.addColorStop(0.07, 'rgba(244,222,156,0.42)'); g.addColorStop(0.3, 'rgba(201,162,74,0.12)'); g.addColorStop(1, 'rgba(201,162,74,0)');
-    ctx.fillStyle = g; ctx.fillRect(CX - 560, CY - 560, 1120, 1120);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
-    for (let k = 0; k < 30; k++) {
-      const a = k / 30 * 6.283 + t * 0.025 + Math.sin(k * 7.3) * 0.09;
-      const len = (150 + (Math.sin(k * 3.7) * 0.5 + 0.5) * 260) * (0.85 + 0.15 * Math.sin(t * 1.1 + k * 1.7));
-      const ex = CX + Math.cos(a) * len, ey = CY + Math.sin(a) * len * 0.85;
-      const rg = ctx.createLinearGradient(CX, CY, ex, ey);
-      rg.addColorStop(0, 'rgba(255,240,205,0.4)'); rg.addColorStop(0.35, 'rgba(244,222,156,0.12)'); rg.addColorStop(1, 'rgba(244,222,156,0)');
-      ctx.strokeStyle = rg; ctx.lineWidth = 1.5 + (k % 3) * 1.2;
-      ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(ex, ey); ctx.stroke();
-    }
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = g; ctx.fillRect(CX - 330, CY - 330, 660, 660);
   }
   star(ctx, t) {
     const CX = this.cx, CY = this.cy;
-    ctx.lineCap = 'round';
-    for (let k = 5; k >= 1; k--) {
-      const pulse = 1 + 0.04 * Math.sin(t * 1.3 + k);
-      const r = (26 + k * 17) * pulse, segs = 8 + k * 4;
-      ctx.strokeStyle = k <= 2 ? 'rgba(255,246,220,' + (0.6 - k * 0.12) + ')' : 'rgba(227,196,110,' + (0.42 - k * 0.06) + ')';
-      ctx.lineWidth = 5 - k * 0.4;
-      for (let m = 0; m < segs; m++) {
-        const a0 = m / segs * 6.283 + t * (k % 2 ? 0.22 : -0.16) / Math.sqrt(k);
-        ctx.beginPath(); ctx.arc(CX, CY, r, a0, a0 + 6.283 / segs * 0.66); ctx.stroke();
-      }
+    if (!this.sunImg) {
+      this.sunImg = new Image(); this.sunImg.src = 'sun_rays.webp';
+      const ti = new Image(); ti.onload = () => {
+        const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+        const g = cv.getContext('2d'); g.drawImage(ti, 0, 0, 1024, 512);
+        const tex = { d: g.getImageData(0, 0, 1024, 512).data, TW: 1024, TH: 512 };
+        this.sunMap = this.genSunMap(tex); this.sunTex = tex;
+      }; ti.src = window.__sunTex || 'sun_tex.jpg';
     }
-    const core = ctx.createRadialGradient(CX, CY, 0, CX, CY, 42);
-    core.addColorStop(0, '#FFFFFF'); core.addColorStop(0.5, '#FFF4D6'); core.addColorStop(1, 'rgba(244,222,156,0)');
-    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(CX, CY, 42, 0, 6.283); ctx.fill();
+    const pulse = 0.5 + 0.5 * Math.sin(t * 0.8);
+    const halo = ctx.createRadialGradient(CX, CY, 0, CX, CY, 140 + 15 * pulse);
+    halo.addColorStop(0, 'rgba(255,226,150,' + (0.7 + 0.2 * pulse) + ')'); halo.addColorStop(0.35, 'rgba(246,196,100,' + (0.3 + 0.14 * pulse) + ')'); halo.addColorStop(0.7, 'rgba(226,166,70,0.1)'); halo.addColorStop(1, 'rgba(226,166,70,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(CX, CY, 160, 0, 6.283); ctx.fill();
+    const sz = 250;
+    if (this.sunMap) {
+      const m = this.sunMap, td = this.sunTex.d, TW = 1024, o = m.img.data;
+      if (!this.sunDrawn || this.frame % 2 === 0) {
+        const shift = t * 0.04 / 6.2832 * TW;
+        for (let i = 0; i < m.off.length; i++) {
+          let u = (m.uB[i] + shift) % TW; if (u < 0) u += TW;
+          const ti2 = (m.vR[i] + (u | 0)) * 4, Z = m.nz[i], k = m.off[i];
+          const R0 = td[ti2], G0 = td[ti2 + 1], B0 = td[ti2 + 2];
+          const hot = Math.pow(Z, 3), warm = (1 - Z) * (1 - Z), lit = 0.82 + 0.25 * Z;
+          o[k] = R0 * lit + 70 * hot; o[k + 1] = G0 * lit + 75 * hot - 38 * warm; o[k + 2] = B0 * lit * 0.85 + 95 * hot - 50 * warm;
+          const e = m.ex[i];
+          if (e > 0) { const lum = (R0 + G0 + B0) / 765; o[k + 3] = Math.max(0, Math.min(255, (lum - 0.5 - e * 0.28) * 1500)); }
+          else o[k + 3] = 255;
+        }
+        m.bctx.putImageData(m.img, 0, 0); this.sunDrawn = true;
+      }
+      const R = 50;
+      ctx.drawImage(m.buf, CX - R, CY - R, R * 2, R * 2);
+    }
+    const core = ctx.createRadialGradient(CX, CY, 0, CX, CY, 20);
+    core.addColorStop(0, 'rgba(255,255,255,0.7)'); core.addColorStop(0.6, 'rgba(255,248,226,0.3)'); core.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(CX, CY, 24, 0, 6.283); ctx.fill();
     ctx.globalCompositeOperation = 'lighter';
     for (const m of this.motes) {
       const a = m.a + t * m.sp * 300 / (m.r + 60);
@@ -389,6 +444,7 @@ class Universe extends DCLogic {
   planet(ctx, i, t) {
     const pl = this.pl[i], c = pl.c, p = this.pos[i], R = c.R * p.k * this.sc[i];
     const hv = this.state.hover === i;
+    if (c.img) { this.imgPlanet(ctx, pl, p, R, t, hv); return; }
     const gl = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 2.2);
     gl.addColorStop(0, 'rgba(' + c.atmo + ',' + (hv ? 0.22 : 0.06) + ')'); gl.addColorStop(1, 'rgba(' + c.atmo + ',0)');
     ctx.fillStyle = gl; ctx.fillRect(p.x - R * 2.2, p.y - R * 2.2, R * 4.4, R * 4.4);
@@ -408,15 +464,84 @@ class Universe extends DCLogic {
     if (pl.ring) this.ringPass(ctx, pl, p, t, R, true);
     if (c.moon) this.moon(ctx, p, R, t, true);
   }
+  imgPlanet(ctx, pl, p, R, t, hv) {
+    const c = pl.c, im = pl.im;
+    if (!(im.complete && im.naturalWidth)) return;
+    const w = R * 2, h = w * im.naturalHeight / im.naturalWidth;
+    const bob = Math.sin(t * 0.6 + c.ph * 3) * 2;
+    const x = p.x, y = p.y + bob;
+    let lx = this.cx - x, ly = this.cy - y; const ln = Math.hypot(lx, ly) || 1; lx /= ln; ly /= ln;
+    const gl = ctx.createRadialGradient(x, y, 0, x, y, R * 2.2);
+    gl.addColorStop(0, 'rgba(' + (hv ? '244,222,156,0.22' : '150,170,220,0.08') + ')'); gl.addColorStop(1, 'rgba(150,170,220,0)');
+    ctx.fillStyle = gl; ctx.fillRect(x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4);
+    if (c.logoRing) this.logoRing(ctx, x, y, R, t, false);
+    const D = 2, S = Math.ceil(Math.max(w, h) * 1.5 * D) + 4;
+    if (!pl.oc || pl.oc.width !== S) { pl.oc = document.createElement('canvas'); pl.oc.width = pl.oc.height = S; }
+    const g = pl.oc.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S);
+    g.translate(S / 2, S / 2); g.scale(D, D);
+    g.save();
+    if (c.spinImg) g.rotate(t * c.spinImg);
+    if (c.sway) g.rotate(Math.sin(t * 0.45) * 0.07);
+    if (c.logoRing) g.rotate(-0.12 + Math.sin(t * 0.3) * 0.04);
+    g.drawImage(im, -w / 2, -h / 2, w, h);
+    if (c.sway) {
+      g.save(); g.rotate(Math.sin(t * 0.45) * 0.07);
+      g.globalCompositeOperation = 'source-atop';
+      const A = w * 0.43, Ky = h * 0.95 / (A * 0.7);
+      for (let k = 0; k < 3; k++) for (let j = 0; j < 9; j++) {
+        const sp = t * 0.32 + k * 2.09 - j * 0.07, den = 1 + Math.sin(sp) * Math.sin(sp);
+        const lx2 = A * Math.cos(sp) / den, ly2 = A * Math.sin(sp) * Math.cos(sp) / den * Ky * 0.62;
+        const rr = R * (0.42 - j * 0.025), al = 0.3 * (1 - j / 9);
+        const fg = g.createRadialGradient(lx2, ly2, 0, lx2, ly2, rr);
+        fg.addColorStop(0, 'rgba(255,240,205,' + al + ')'); fg.addColorStop(1, 'rgba(255,240,205,0)');
+        g.fillStyle = fg; g.fillRect(lx2 - rr, ly2 - rr, rr * 2, rr * 2);
+      }
+      g.restore();
+    }
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = 'rgba(30,44,96,0.16)'; g.fillRect(-S, -S, S * 2, S * 2);
+    const sh = g.createLinearGradient(lx * R, ly * R, -lx * R, -ly * R);
+    sh.addColorStop(0, 'rgba(255,220,150,0.22)'); sh.addColorStop(0.45, 'rgba(255,220,150,0)'); sh.addColorStop(0.6, 'rgba(10,16,44,0)'); sh.addColorStop(1, 'rgba(10,16,44,0.62)');
+    g.fillStyle = sh; g.fillRect(-S, -S, S * 2, S * 2);
+    ctx.drawImage(pl.oc, x - S / D / 2, y - S / D / 2, S / D, S / D);
+    if (c.logoRing) this.logoRing(ctx, x, y, R, t, true);
+  }
+  logoRing(ctx, x, y, R, t, front) {
+    if (!this.logoImg) { this.logoImg = new Image(); this.logoImg.src = 'ediya_logo.png'; }
+    const L = this.logoImg; if (!(L.complete && L.naturalWidth)) return;
+    const rx = R * 1.8, ry = R * 0.46, tilt = -0.2, N = 64, lw = L.naturalWidth, lh = L.naturalHeight;
+    const ct = Math.cos(tilt), st = Math.sin(tilt), rot = -t * 0.3, th = R * 0.24;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(tilt);
+    ctx.strokeStyle = 'rgba(236,226,204,' + (front ? 0.82 : 0.4) + ')'; ctx.lineWidth = th * 1.4;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); ctx.stroke();
+    ctx.strokeStyle = 'rgba(14,59,140,' + (front ? 0.5 : 0.25) + ')'; ctx.lineWidth = 0.8;
+    for (const k of [1.12, 0.88]) { ctx.beginPath(); ctx.ellipse(0, 0, rx * (1 + (k - 1) * 0.55), ry * k, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); ctx.stroke(); }
+    ctx.restore();
+    for (let rep = 0; rep < 2; rep++) for (let j = 0; j < N; j++) {
+      const ang = rot + rep * Math.PI - (j / N) * Math.PI * 0.92;
+      const sn = Math.sin(ang);
+      if ((sn >= 0) !== front) continue;
+      const ex = Math.cos(ang) * rx, ey = sn * ry;
+      const px = x + ex * ct - ey * st, py = y + ex * st + ey * ct;
+      const dx = Math.sin(ang) * rx, dy = -Math.cos(ang) * ry, tx = dx * ct - dy * st, ty = dx * st + dy * ct;
+      const sw = Math.hypot(tx, ty) * (Math.PI * 0.92 / N);
+      ctx.save(); ctx.globalAlpha = front ? 1 : 0.35;
+      ctx.translate(px, py); ctx.rotate(Math.atan2(ty, tx));
+      ctx.drawImage(L, j / N * lw, 0, lw / N + 0.5, lh, -sw / 2, -th / 2, sw + 0.4, th);
+      ctx.restore();
+    }
+  }
   draw(ctx, t) {
     this.bg(ctx, t);
     this.cx = this.CX + this.mx * 12; this.cy = this.CY + this.my * 8;
     this.starGlow(ctx, t);
     if (this.props.orbitLines ?? true) this.orbits(ctx, t);
     this.cfg.forEach((c, i) => {
-      const th = c.ph + this.ot * 0.9 / Math.pow(c.orbit / 235, 1.5) * 0.12;
+      const th = c.ph + this.ot * 0.5 / Math.pow(c.orbit / 225, 1.5) * 0.12;
       const d = Math.sin(th);
-      this.pos[i] = { x: this.cx + Math.cos(th) * c.orbit, y: this.cy + d * c.orbit * this.FL, d, k: 0.6 + 0.62 * (d + 1) / 2 };
+      this.pos[i] = { x: this.cx + Math.cos(th) * c.orbit, y: this.cy + d * c.orbit * this.FL, d, k: 0.72 + 0.42 * (d + 1) / 2 };
     });
     const idx = this.cfg.map((c, i) => i).sort((a, b) => this.pos[a].d - this.pos[b].d);
     let starDrawn = false;
@@ -455,7 +580,7 @@ class Universe extends DCLogic {
       setCanvas: this.setCanvas, onMove: this.onMove, onLeave: this.onLeave,
       hasHover: h >= 0, cursor: h >= 0 ? 'pointer' : 'default',
       cardX: this.state.cardX, cardY: this.state.cardY,
-      cardCode: c ? 'PROJECT 0' + (h + 1) : '', cardTitle: c ? '프로젝트 ' + (h + 1) : '', cardType: c ? c.name + ' · ' + c.type : ''
+      cardCode: c ? (c.img ? 'PROJECT' : 'COMING SOON') : '', cardTitle: c ? c.title : '', cardType: c ? c.name + ' · ' + c.type : ''
     };
   }
 }
@@ -727,7 +852,7 @@ class Intro extends DCLogic {
   intro.setCanvas($('introCanvas'));
   intro.setScroller($('scroller'));
   intro.setZoom($('zoom'));
-  intro.uni = uni; uni.active = false; $('uniCanvas').style.transformOrigin = '720px 450px'; $('uniCanvas').style.willChange = 'transform';
+  intro.uni = uni; uni.active = false; window.__uni = uni; $('uniCanvas').style.transformOrigin = '720px 450px'; $('uniCanvas').style.willChange = 'transform';
   const vid = $('vid'); intro.vid = vid; vid.muted = true;
   fetch(vid.getAttribute('src')).then((r) => r.blob()).then((b) => { vid.src = URL.createObjectURL(b); vid.load(); }).catch(() => {});
   intro.onUpdate = () => {
