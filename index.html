@@ -322,20 +322,6 @@ class Universe extends DCLogic {
       const IW = im.naturalWidth, IH = im.naturalHeight, sc = 1.06 * Math.max(1440 / IW, 900 / IH);
       const ox = 720 - IW * sc / 2 - this.mx * 22, oy = 450 - IH * sc / 2 - this.my * 15;
       ctx.drawImage(im, ox, oy, IW * sc, IH * sc);
-      if (!this.swirls) this.swirls = [[560, 205, 190, 1], [1190, 300, 270, -1], [1490, 690, 210, 1], [300, 600, 170, -1]].map(([x, y, r, dir]) => { const c = document.createElement('canvas'); return { x, y, r, dir, c }; });
-      for (const sw of this.swirls) {
-        const R = sw.r * sc, S = Math.ceil(R * 2 * 2);
-        if (sw.c.width !== S) { sw.c.width = sw.c.height = S; }
-        const g = sw.c.getContext('2d');
-        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S);
-        g.translate(S / 2, S / 2); g.scale(2, 2); g.rotate(t * 0.035 * sw.dir);
-        g.drawImage(im, -sw.x * sc, -sw.y * sc, IW * sc, IH * sc);
-        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in';
-        const m = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-        m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(0.45, 'rgba(0,0,0,0.9)'); m.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = m; g.fillRect(0, 0, S, S);
-        ctx.drawImage(sw.c, ox + sw.x * sc - R, oy + sw.y * sc - R, R * 2, R * 2);
-      }
       ctx.fillStyle = 'rgba(8,12,32,0.32)'; ctx.fillRect(0, 0, 1440, 900);
     }
     if (!this.clouds) this.clouds = [['neb_gold.webp', 130, 120, 0, 0.62], ['neb_teal.webp', 1330, 110, 2, 0.55], ['neb_mag.webp', 140, 830, 4, 0.6]].map(([src, x, y, p, a]) => { const im = new Image(); im.src = src; return { im, x, y, p, a }; });
@@ -703,9 +689,9 @@ class Intro extends DCLogic {
     const ok = (im) => im && im.complete && im.naturalWidth;
     ctx.clearRect(0, 0, W, H);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    if (p < 0.488) return;
+    if (p < 0.4935) return;
     const SX = 708.3, SY = 461.3, LT = 648.9, RT = 765.7;
-    const fin = sm(seg(0.488, 0.5));
+    const fin = sm(seg(0.4935, 0.503));
     const d = 24 * sm(seg(0.5, 0.7));
     const fl = seg(0.7, 0.74), gmix = sm(seg(0.715, 0.735)), burst = seg(0.735, 0.78);
     if (p < 0.78) {
@@ -806,11 +792,11 @@ class Intro extends DCLogic {
           const zu = Math.max(0, Math.min(1, (p - 0.30) / 0.23));
           const Z = Math.min(16, Math.pow(40, Math.pow(zu, 1.6)));
           this.zm.style.transform = 'scale(' + Z + ')';
-          this.zm.style.opacity = String(1 - sm2(sg(0.495, 0.505)));
+          this.zm.style.opacity = String(1 - sm2(sg(0.503, 0.507)));
           this.zm.style.visibility = p > 0.51 ? 'hidden' : 'visible';
           if (!this.l1) { this.l1 = this.zm.querySelector('[data-l="1"]'); this.l2 = this.zm.querySelector('[data-l="2"]'); }
           if (this.l1) this.l1.style.opacity = String(sm2(sg(0.43, 0.45)));
-          if (this.l2) this.l2.style.opacity = String(sm2((Z - 7) / 6));
+          if (this.l2) this.l2.style.opacity = '0';
         }
       }
       const label = p < 0.3 ? 0 : p < 0.5 ? 1 : p < 0.53 ? 2 : p < 0.62 ? 3 : 4;
