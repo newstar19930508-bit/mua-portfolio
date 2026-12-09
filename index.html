@@ -325,7 +325,7 @@ class Universe extends DCLogic {
     if (!this.bgImg) { this.bgImg = new Image(); this.bgImg.src = 'bg.jpg'; }
     const im = this.bgImg;
     if (im.complete && im.naturalWidth) {
-      const IW = im.naturalWidth, IH = im.naturalHeight, sc = 1.06 * Math.max(1440 / IW, 900 / IH);
+      const IW = im.naturalWidth, IH = im.naturalHeight, sc = (1.08 + 0.025 * Math.sin(t * 0.045)) * Math.max(1440 / IW, 900 / IH);
       const ox = 720 - IW * sc / 2 - this.mx * 22, oy = 450 - IH * sc / 2 - this.my * 15;
       ctx.drawImage(im, ox, oy, IW * sc, IH * sc);
       ctx.fillStyle = 'rgba(8,12,32,0.32)'; ctx.fillRect(0, 0, 1440, 900);
@@ -335,15 +335,66 @@ class Universe extends DCLogic {
     for (const cl of this.clouds) {
       if (!(cl.im.complete && cl.im.naturalWidth)) continue;
       ctx.globalAlpha = cl.a * (0.82 + 0.18 * Math.sin(t * 0.22 + cl.p));
-      const dx = Math.sin(t * 0.05 + cl.p) * 10 - this.mx * 30, dy = Math.cos(t * 0.04 + cl.p) * 6 - this.my * 20;
+      const dp = 1 + cl.p * 0.35, dx = Math.sin(t * 0.05 + cl.p) * 10 - this.mx * 40 * dp, dy = Math.cos(t * 0.04 + cl.p) * 6 - this.my * 26 * dp;
       ctx.save(); ctx.translate(cl.x + dx, cl.y + dy); ctx.rotate(Math.sin(t * 0.03 + cl.p) * 0.05);
       ctx.drawImage(cl.im, -cl.im.naturalWidth * 0.42, -cl.im.naturalHeight * 0.42, cl.im.naturalWidth * 0.84, cl.im.naturalHeight * 0.84);
       ctx.restore();
     }
     ctx.restore();
+    this.flow(ctx, t);
     const vg = ctx.createRadialGradient(720, 450, 250, 720, 450, 900);
     vg.addColorStop(0, 'rgba(10,16,40,0)'); vg.addColorStop(1, 'rgba(6,10,26,0.55)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, 1440, 900);
+    this.dust(ctx, t);
+  }
+  dab(warm) {
+    const c = document.createElement('canvas'); c.width = 96; c.height = 32; const g = c.getContext('2d');
+    for (let i = 0; i < 9; i++) {
+      const rx = 44 - i * 4.5, ry = 13 - i * 1.3, a = 0.06 + i * 0.05;
+      g.fillStyle = i > 6 ? 'rgba(255,250,235,' + a + ')' : (warm ? 'rgba(255,215,140,' + a + ')' : 'rgba(150,190,255,' + a + ')');
+      g.beginPath(); g.ellipse(48 + (Math.random() - 0.5) * 3, 16 + (Math.random() - 0.5) * 2, rx, Math.max(1.5, ry), (Math.random() - 0.5) * 0.15, 0, 6.283); g.fill();
+    }
+    return c;
+  }
+  flow(ctx, t) {
+    if (!this.fs) {
+      this.dabs = [this.dab(true), this.dab(false)];
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      this.fs = Array.from({ length: 170 }, () => ({ x: (rnd() - 0.5) * 3.2, y: (rnd() - 0.5) * 2.2, z0: rnd(), w: rnd() < 0.55 ? 0 : 1, s: 0.6 + rnd() * 0.8 }));
+      this.flT = t;
+    }
+    const cx = 720 + this.mx * 12, cy = 450 + this.my * 8;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const st of this.fs) {
+      let z = 1 - ((st.z0 + t * 0.011) % 1);
+      z = 0.12 + z * 0.95;
+      const px = cx + st.x / z * 260 - this.mx * 26 / z, py = cy + st.y / z * 200 - this.my * 18 / z;
+      if (px < -60 || px > 1500 || py < -60 || py > 960) continue;
+      const near = 1 - (z - 0.12) / 0.95;
+      const fadeIn = Math.min(1, near * 4), fadeOut = Math.min(1, (z - 0.12) / 0.12);
+      const a = fadeIn * fadeOut * (0.25 + 0.6 * near) * (0.8 + 0.2 * Math.sin(t * 2 + st.z0 * 40));
+      if (a <= 0.01) continue;
+      const sz = st.s * (1.2 + 5 * near * near), len = sz * (2.2 + 3 * near);
+      ctx.globalAlpha = a;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(py - cy, px - cx));
+      ctx.drawImage(this.dabs[st.w], -len, -sz, len * 2, sz * 2); ctx.restore();
+    }
+    ctx.restore();
+  }
+  dust(ctx, t) {
+    if (!this.dd) {
+      let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      this.dd = Array.from({ length: 9 }, () => ({ x: rnd() * 1440, y: rnd() * 900, r: 40 + rnd() * 90, p: rnd() * 6.28, sp: 6 + rnd() * 10 }));
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const d of this.dd) {
+      const x = ((d.x + t * d.sp - this.mx * 90) % 1640 + 1640) % 1640 - 100, y = d.y + Math.sin(t * 0.2 + d.p) * 20 - this.my * 60;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, d.r);
+      const a = 0.05 + 0.03 * Math.sin(t * 0.3 + d.p);
+      g.addColorStop(0, 'rgba(190,205,255,' + a + ')'); g.addColorStop(0.5, 'rgba(150,170,230,' + a * 0.4 + ')'); g.addColorStop(1, 'rgba(120,140,220,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - d.r, y - d.r, d.r * 2, d.r * 2);
+    }
+    ctx.restore();
   }
   orbits(ctx, t) {
     const CX = this.cx, CY = this.cy, FL = this.FL;
