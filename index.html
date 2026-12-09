@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@500;600&display=swap">
 <style>
-html,body{margin:0;height:100%;background:#0E1630;overflow:hidden}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1630 0%,#0A1026 60%,#060A1A 100%);overflow:hidden}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:1440px;height:900px;flex:none;overflow:hidden;background:#0E1630;font-family:'Noto Sans KR',sans-serif;color:#F2EEE8}
 .layer{position:absolute;left:0;top:0;width:1440px;height:900px}
@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;background:#0E1630;overflow:hidden}
 
       <span></span>
     </div>
-    <div id="card" class="hide" style="position:absolute;width:210px;box-sizing:border-box;padding:16px 18px;border:1px solid rgba(201,162,74,.6);border-radius:12px;background:rgba(14,22,48,.9);display:flex;flex-direction:column;gap:4px">
+    <div id="card" class="hide" style="position:absolute;width:max-content;white-space:nowrap;box-sizing:border-box;padding:16px 20px;border:1px solid rgba(201,162,74,.6);border-radius:12px;background:rgba(14,22,48,.9);display:flex;flex-direction:column;gap:4px">
       <p id="cCode" style="margin:0;font-size:11px;letter-spacing:.18em;color:#C9A24A"></p>
       <p id="cTitle" style="margin:0;font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600"></p>
       <p id="cType" style="margin:0;font-size:12px;color:#B8C0D6"></p>
@@ -96,7 +96,7 @@ class Universe extends DCLogic {
         if (h >= 0) {
           const p = this.pos[h], R = this.cfg[h].R * p.k;
           let cx = p.x + R * 0.9 + 12, cy = p.y + R * 0.4;
-          if (cx > 1440 - 230) cx = p.x - R * 0.9 - 222;
+          if (cx > 1440 - 320) cx = p.x - R * 0.9 - 300;
           cy = Math.max(90, Math.min(900 - 170, cy));
           this.setState({ hover: h, cardX: Math.round(cx), cardY: Math.round(cy) });
         } else this.setState({ hover: -1 });
@@ -691,7 +691,7 @@ class Intro extends DCLogic {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (p < 0.5) return;
     const kz = 1 + 0.05 * sm(seg(0.5, 0.64));
-    const SX = 732.9 + (723 - 732.9) * kz, SY = 464.7 + (450 - 464.7) * kz;
+    const SX = 732.9 + (723 - 732.9) * kz, SY = 464.7 + (463 - 464.7) * kz;
     const gr0 = sm(seg(0.5, 0.59));
     const fl = seg(0.585, 0.62), gmix = sm(seg(0.6, 0.615)), burst = seg(0.615, 0.66);
     if (p < 0.66) {
@@ -716,12 +716,25 @@ class Intro extends DCLogic {
         g.addColorStop(0, 'rgba(210,230,255,' + Math.min(1, 0.5 * k) + ')'); g.addColorStop(0.35, 'rgba(150,190,255,' + 0.22 * k + ')'); g.addColorStop(1, 'rgba(120,170,255,0)');
         ctx.fillStyle = g; ctx.fillRect(SX - gr, SY - gr, gr * 2, gr * 2);
         if (A.segs.length) {
-          ctx.lineCap = 'round';
-          for (const [w, col] of [[6, 'rgba(120,170,255,' + 0.18 * k + ')'], [2.6, 'rgba(170,205,255,' + 0.45 * k + ')'], [1.1, 'rgba(255,255,255,' + Math.min(1, 0.95 * k) + ')']]) {
-            ctx.strokeStyle = col; ctx.lineWidth = w * (0.7 + 0.3 * gr0); ctx.beginPath();
-            for (const sg of A.segs) { ctx.moveTo(sg[0], sg[1]); ctx.lineTo(sg[2], sg[3]); }
-            ctx.stroke();
-          }
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          const path = () => { ctx.beginPath(); for (const sg of A.segs) { ctx.moveTo(sg[0], sg[1]); ctx.lineTo(sg[2], sg[3]); } };
+          ctx.save(); ctx.filter = 'blur(' + (5 + 6 * gr0) + 'px)';
+          ctx.strokeStyle = 'rgba(140,185,255,' + 0.55 * k + ')'; ctx.lineWidth = 9 + 8 * gr0; path(); ctx.stroke();
+          ctx.filter = 'blur(2px)';
+          ctx.strokeStyle = 'rgba(190,220,255,' + 0.7 * k + ')'; ctx.lineWidth = 3.5 + 2 * gr0; path(); ctx.stroke();
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(255,255,255,' + Math.min(1, 0.9 * k) + ')'; ctx.lineWidth = 1.2 + 0.8 * gr0; path(); ctx.stroke();
+        }
+        const E = this.embers || (this.embers = []);
+        const dt = Math.min(0.05, t - (this.emT || t)); this.emT = t;
+        const spawn = (A.k > 2 ? 6 : 1.5) * (0.3 + gr0) * arcA;
+        for (let i = 0; i < spawn; i++) if (Math.random() < spawn - i) { const a = Math.random() * 6.283, v = 60 + Math.random() * 220 * (0.4 + gr0); E.push({ x: SX, y: SY, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.85, life: 0, max: 0.35 + Math.random() * 0.5 }); }
+        for (let i = E.length - 1; i >= 0; i--) {
+          const e = E[i]; e.life += dt; if (e.life > e.max) { E.splice(i, 1); continue; }
+          const ox = e.x, oy = e.y; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= 0.96; e.vy = e.vy * 0.96 + 30 * dt;
+          const f = 1 - e.life / e.max;
+          ctx.strokeStyle = 'rgba(' + (f > 0.5 ? '220,235,255' : '255,214,150') + ',' + f * arcA + ')'; ctx.lineWidth = 1.6 * f + 0.4;
+          ctx.beginPath(); ctx.moveTo(ox - (e.x - ox) * 2, oy - (e.y - oy) * 2); ctx.lineTo(e.x, e.y); ctx.stroke();
         }
         ctx.globalCompositeOperation = 'source-over';
       }
@@ -748,7 +761,7 @@ class Intro extends DCLogic {
     if (ok(this.bangImg)) {
       const e = 1 - Math.pow(1 - bp, 3);
       const sc = (0.55 + 0.5 * e) * Math.exp(2.6 * zi * zi);
-      const bx = 723 + (720 - 723) * zi, by = 450 + (450 - 450) * zi, rot = -t * 0.2 - 1.1 * seg(0.66, 0.83);
+      const bx = 723 + (720 - 723) * zi, by = 463 + (450 - 463) * zi, rot = -t * 0.2 - 1.1 * seg(0.66, 0.83);
       const copies = zi > 0 ? 4 : 1;
       for (let j = 0; j < copies; j++) {
         const s2 = sc * (1 + 0.28 * zi * j / 3), bw = 1600 * 1.05 * s2, bh = 900 * 1.05 * s2 * 941 / 941;
@@ -792,7 +805,7 @@ class Intro extends DCLogic {
           this.zm.style.visibility = p > 0.67 ? 'hidden' : 'visible';
           if (!this.l1) { this.l1 = this.zm.querySelector('[data-l="1"]'); this.l2 = this.zm.querySelector('[data-l="2"]'); }
           if (this.l1) this.l1.style.opacity = String(sm2(sg(0.43, 0.45)));
-          if (this.l2) this.l2.style.opacity = '0';
+          if (this.l2) this.l2.style.opacity = String(sm2((Z - 7) / 6));
         }
       }
       const label = p < 0.3 ? 0 : p < 0.5 ? 1 : p < 0.53 ? 2 : p < 0.62 ? 3 : 4;
@@ -827,7 +840,12 @@ class Intro extends DCLogic {
 (function () {
   const $ = (id) => document.getElementById(id);
   const stage = $('stage');
-  const fit = () => { const s = Math.min(innerWidth / 1440, innerHeight / 900); stage.style.transform = 'scale(' + s + ')'; };
+  const fit = () => {
+    const s = Math.min(innerWidth / 1440, innerHeight / 900); stage.style.transform = 'scale(' + s + ')';
+    const wide = innerWidth / innerHeight > 1440 / 900 + 0.01, tall = innerWidth / innerHeight < 1440 / 900 - 0.01;
+    const m = wide ? 'linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%)' : tall ? 'linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%)' : 'none';
+    stage.style.webkitMaskImage = m; stage.style.maskImage = m;
+  };
   addEventListener('resize', fit); fit();
 
   const uni = new Universe({ speed: 2, orbitLines: true });
