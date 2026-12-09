@@ -805,15 +805,15 @@ class Intro extends DCLogic {
         const sg = (a, b) => (p - a) / (b - a);
         if (this.zm) {
           const zu = Math.max(0, Math.min(1, (p - 0.30) / 0.23));
-          const Z = Math.min(16, Math.pow(40, Math.pow(zu, 1.6))) * (1 + 0.05 * sm2(sg(0.5, 0.64)));
+          const Z = Math.min(17, Math.pow(40, Math.pow(zu, 1.6))) * (1 + 0.05 * sm2(sg(0.5, 0.64)));
           this.zm.style.transform = 'scale(' + Z + ')';
           this.zm.style.opacity = String(1 - sm2(sg(0.652, 0.662)));
           this.zm.style.visibility = p > 0.67 ? 'hidden' : 'visible';
           if (!this.l1) { this.l1 = this.zm.querySelector('[data-l="1"]'); this.l2 = this.zm.querySelector('[data-l="2"]'); }
           if (this.l1) this.l1.style.opacity = String(sm2(sg(0.43, 0.45)));
-          if (this.l2) this.l2.style.opacity = String(sm2((Z - 7) / 6));
+          if (this.l2) this.l2.style.opacity = String(sm2(sg(0.495, 0.512)));
           if (!this.sp) this.sp = Array.from(this.zm.querySelectorAll('[data-s]'));
-          const sv = 6 * Math.max(0, Math.min(1, sg(0.5, 0.6)));
+          const sv = 6 * Math.max(0, Math.min(1, sg(0.512, 0.6)));
           if (!this.fk || now - this.fk.t > 70) this.fk = { t: now, k: Math.random() < 0.2 ? 0.55 : 0.85 + Math.random() * 0.15 };
           const top = sv > 0 ? Math.min(5, Math.ceil(sv) - 1) : -1;
           this.sp.forEach((el, i) => { let o = Math.max(0, Math.min(1, sv - i)); if (i === top && p < 0.6) o *= this.fk.k; el.style.opacity = String(o); });
