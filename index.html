@@ -399,7 +399,7 @@ class Universe extends DCLogic {
     const side = 0.55, lz = 0.75 - p.d * 0.15;
     const lx = dx * side, ly = dy * side + 0.2;
     const ln = Math.hypot(lx, ly, lz) || 1;
-    this.renderPlanet(pl, t * c.spin, [lx / ln, ly / ln, lz / ln]);
+    if (!pl.drawn || (this.frame + i) % 2 === 0) { this.renderPlanet(pl, t * c.spin, [lx / ln, ly / ln, lz / ln]); pl.drawn = true; }
     ctx.drawImage(pl.map.buf, p.x - R, p.y - R, R * 2, R * 2);
     const at = ctx.createRadialGradient(p.x, p.y, R * 0.99, p.x, p.y, R * 1.1);
     at.addColorStop(0, 'rgba(' + c.atmo + ',0.22)'); at.addColorStop(1, 'rgba(' + c.atmo + ',0)');
@@ -431,7 +431,8 @@ class Universe extends DCLogic {
     const t0 = performance.now();
     const loop = (now) => {
       this.raf = requestAnimationFrame(loop);
-      if (!this.cv) return;
+      if (!this.cv || this.active === false) { this.last = null; return; }
+      this.frame = (this.frame || 0) + 1;
       const sp = this.props.speed ?? 1;
       const dt = this.last == null ? 0.016 : Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
@@ -490,6 +491,8 @@ class Intro extends DCLogic {
   }
   init() {
     this.bangImg = new Image(); this.bangImg.src = 'bang.webp';
+    this.eImg = new Image(); this.eImg.src = 'spark_e.jpg';
+    this.gImg = new Image(); this.gImg.src = 'spark_g.jpg';
     const r = this.rng(5);
     this.dust = Array.from({ length: 600 }, () => ({ x: (r() - 0.5) * 2, y: (r() - 0.5) * 2, s: 0.6 + r() * 1.6, p: r() * 6.28, c: r() < 0.5 ? '244,222,156' : '242,238,232' }));
     this.rays = Array.from({ length: 40 }, (_, i) => ({ a: i / 40 * 6.283 + (r() - 0.5) * 0.12, l: 0.35 + r() * 0.9, w: 0.004 + r() * 0.014, b: 0.5 + r() * 0.5 }));
@@ -544,144 +547,99 @@ class Intro extends DCLogic {
     ctx.fillStyle = nc; ctx.beginPath(); ctx.arc(x, y, 30 * s, 0, 6.283); ctx.fill();
     ctx.restore();
   }
+  split(ctx, img, d) {
+    const IX = -73.5, IY = -3.83, IW = 1600, IH = 900, SX = 708.3;
+    ctx.drawImage(img, IX, IY, IW, IH);
+    if (d <= 0) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(SX - d, 0, 1440, 900); ctx.clip(); ctx.translate(-d, 0); ctx.drawImage(img, IX, IY, IW, IH); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, SX + d, 900); ctx.clip(); ctx.translate(d, 0); ctx.drawImage(img, IX, IY, IW, IH); ctx.restore();
+  }
+  boltPts(x0, y0, x1, y1, disp, depth, out) {
+    if (depth === 0) { out.push([x0, y0, x1, y1]); return; }
+    const mx = (x0 + x1) / 2 + (Math.random() - 0.5) * disp * 0.6, my = (y0 + y1) / 2 + (Math.random() - 0.5) * disp * 2;
+    this.boltPts(x0, y0, mx, my, disp / 2, depth - 1, out); this.boltPts(mx, my, x1, y1, disp / 2, depth - 1, out);
+    if (depth >= 3 && Math.random() < 0.35) {
+      const a = (Math.random() - 0.5) * 4.8, L = 14 + Math.random() * 30;
+      this.boltPts(mx, my, mx + Math.cos(a) * L, my + Math.sin(a) * L, disp / 2, depth - 2, out);
+    }
+  }
   draw(ctx, p, t) {
-    const W = 1440, H = 900, CX = 720, CY = 450;
+    const W = 1440, H = 900;
     const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     const seg = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    const ok = (im) => im && im.complete && im.naturalWidth;
     ctx.clearRect(0, 0, W, H);
-    const bgA = sm(seg(0.52, 0.545)) * (1 - sm(seg(0.88, 0.96)));
-    if (bgA > 0) { ctx.globalAlpha = bgA; ctx.fillStyle = '#0E1630'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-    const z = p < 0.3 ? 1 + 0.6 * sm(p / 0.3) : 1.6 * Math.pow(26, sm(seg(0.3, 0.5)));
-    const fres = 0;
-    if (fres > 0) {
-      const ang = (1 - sm(seg(0, 0.28))) * 0.5;
-      ctx.save(); ctx.globalAlpha = fres * bgA;
-      ctx.translate(CX, CY);
-      ctx.transform(Math.cos(ang), Math.sin(ang) * 0.22, -Math.sin(ang) * 0.12, 1, 0, 0);
-      ctx.scale(z, z); ctx.translate(-CX, -CY);
-      this.fresco(ctx);
-      ctx.restore();
-    }
-    const dA = 0;
-    if (dA > 0) {
-      ctx.globalCompositeOperation = 'lighter';
-      const k = 0.25 * Math.pow(z, 0.75);
-      for (const d of this.dust) {
-        const x = CX + d.x * W * k * 0.5, y = CY + d.y * H * k * 0.5;
-        if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
-        ctx.fillStyle = 'rgba(' + d.c + ',' + dA * (0.35 + 0.35 * Math.sin(t * 2 + d.p)) + ')';
-        ctx.fillRect(x, y, d.s, d.s);
-      }
-      ctx.globalCompositeOperation = 'source-over';
-    }
-    const aA = 0;
-    const as = 0.45 + 0.55 * sm(seg(0.49, 0.58));
-    const dd = 260 * (1 - sm(seg(0.53, 0.61)));
-    const OX = 732.9, OY = 464.7;
-    const mv = sm(seg(0.53, 0.6)), ax = OX + (CX - OX) * mv, ay = OY + (CY - OY) * mv;
-    ctx.globalCompositeOperation = 'lighter';
-    this.atom(ctx, ax - dd, ay + dd * 0.04, as, t, aA, 1);
-    this.atom(ctx, ax + dd, ay - dd * 0.04, as, t + 1.3, aA, -1);
-    const pre = 0.5 * sm(seg(0.58, 0.62));
-    const post = 0;
-    const gr = p < 0.62 ? 60 + pre * 160 : 520 - sm(seg(0.62, 0.92)) * 380;
-    if (post > 0) {
-      const gx = p < 0.62 ? ax : CX, gy = p < 0.62 ? ay : CY;
-      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
-      g.addColorStop(0, 'rgba(255,252,240,' + post + ')'); g.addColorStop(0.25, 'rgba(244,222,156,' + post * 0.6 + ')'); g.addColorStop(1, 'rgba(201,162,74,0)');
-      ctx.fillStyle = g; ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
-    }
-    const q = seg(0.62, 0.7);
-    const vis = sm(seg(0.525, 0.54)) * (1 - sm(seg(0.88, 0.96)));
-    if (vis > 0 && this.bangImg && this.bangImg.complete && this.bangImg.naturalWidth) {
-      const sc = p < 0.6 ? 0.12 + 0.88 * sm(seg(0.53, 0.6)) : 1 + 0.6 * seg(0.6, 0.96);
-      const rot = -0.9 * (1 - sm(seg(0.53, 0.6))) + 0.25 * seg(0.6, 0.96);
-      const bw = 1672 * 1.15 * sc, bh = 941 * 1.15 * sc;
-      ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = vis;
-      ctx.translate(CX, CY); ctx.rotate(rot); ctx.drawImage(this.bangImg, -bw / 2, -bh / 2, bw, bh);
-      ctx.restore(); ctx.globalCompositeOperation = 'lighter';
-    }
-    if (p >= 0.62) {
-      const rl = sm(seg(0.62, 0.72)), ra = 1 - sm(seg(0.66, 0.84));
-      if (false) {
-        for (const r of this.rays) {
-          const len = r.l * 1300 * rl, ang = r.a + rl * 0.12;
-          const ex = CX + Math.cos(ang) * len, ey = CY + Math.sin(ang) * len;
-          const lg = ctx.createLinearGradient(CX, CY, ex, ey);
-          lg.addColorStop(0, 'rgba(255,246,222,' + 0.55 * ra * r.b + ')');
-          lg.addColorStop(0.4, 'rgba(232,196,120,' + 0.35 * ra * r.b + ')');
-          lg.addColorStop(1, 'rgba(201,162,74,0)');
-          ctx.fillStyle = lg;
-          ctx.beginPath(); ctx.moveTo(CX, CY);
-          ctx.lineTo(CX + Math.cos(ang - r.w) * len * 0.5, CY + Math.sin(ang - r.w) * len * 0.5);
-          ctx.lineTo(ex, ey);
-          ctx.lineTo(CX + Math.cos(ang + r.w) * len * 0.5, CY + Math.sin(ang + r.w) * len * 0.5);
-          ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (p < 0.488) return;
+    const SX = 708.3, SY = 461.3, LT = 648.9, RT = 765.7;
+    const fin = sm(seg(0.488, 0.5));
+    const d = 24 * sm(seg(0.5, 0.7));
+    const fl = seg(0.7, 0.74), gmix = sm(seg(0.715, 0.735)), burst = seg(0.735, 0.78);
+    if (p < 0.78) {
+      ctx.globalAlpha = fin;
+      if (ok(this.eImg)) this.split(ctx, this.eImg, d);
+      if (gmix > 0 && ok(this.gImg)) { ctx.globalAlpha = fin * gmix; this.split(ctx, this.gImg, d); }
+      ctx.globalAlpha = 1;
+      const arcA = sm(seg(0.495, 0.52)) * (1 - gmix);
+      if (arcA > 0) {
+        const A = this.arc || (this.arc = { t: -1, k: 1, segs: [] });
+        if (t - A.t > 0.05) {
+          A.t = t;
+          const r = Math.random();
+          A.k = r < 0.12 ? 0 : r > 0.8 ? 2.2 : 0.7 + Math.random() * 0.8;
+          A.segs = [];
+          const n = A.k === 0 ? 0 : A.k > 2 ? 3 : 1 + (Math.random() < 0.5 ? 1 : 0);
+          for (let i = 0; i < n; i++) this.boltPts(LT + d, SY + 1 + (Math.random() - 0.5) * 6, RT - d, SY - 1 + (Math.random() - 0.5) * 6, 13, 5, A.segs);
         }
-        const fw = 1500 * rl;
-        for (const [h, a2, col] of [[28, 0.3, '232,196,120'], [10, 0.85, '255,244,215'], [3, 0.6, '143,176,232']]) {
-          const hg = ctx.createLinearGradient(CX - fw / 2, 0, CX + fw / 2, 0);
-          hg.addColorStop(0, 'rgba(' + col + ',0)'); hg.addColorStop(0.5, 'rgba(' + col + ',' + a2 * ra + ')'); hg.addColorStop(1, 'rgba(' + col + ',0)');
-          ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(CX, CY, Math.max(1, fw / 2), h * (0.6 + 0.4 * rl), 0, 0, 6.283); ctx.fill();
+        const k = Math.min(1.6, A.k + fl * 1.5) * arcA;
+        ctx.globalCompositeOperation = 'lighter';
+        const gr = 55 + (A.k > 2 ? 35 : 0) + fl * 60;
+        const g = ctx.createRadialGradient(SX, SY, 0, SX, SY, gr);
+        g.addColorStop(0, 'rgba(190,220,255,' + 0.32 * k + ')'); g.addColorStop(1, 'rgba(120,170,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(SX - gr, SY - gr, gr * 2, gr * 2);
+        if (A.segs.length) {
+          ctx.lineCap = 'round';
+          for (const [w, col] of [[7, 'rgba(120,170,255,' + 0.18 * k + ')'], [3, 'rgba(170,205,255,' + 0.45 * k + ')'], [1.2, 'rgba(255,255,255,' + Math.min(1, 0.95 * k) + ')']]) {
+            ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+            for (const s of A.segs) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
+            ctx.stroke();
+          }
         }
+        ctx.globalCompositeOperation = 'source-over';
       }
-      const qs = seg(0.62, 0.74);
-      if (false) {
-        const rr = 20 + Math.pow(qs, 0.7) * 1250;
-        ctx.save(); ctx.shadowBlur = 40;
-        ctx.shadowColor = 'rgba(244,222,156,' + (1 - qs) + ')';
-        ctx.strokeStyle = 'rgba(255,240,205,' + 0.75 * (1 - qs) + ')'; ctx.lineWidth = 1.5 + 6 * (1 - qs);
-        ctx.beginPath(); ctx.arc(CX, CY, rr, 0, 6.283); ctx.stroke();
-        ctx.shadowColor = 'rgba(46,79,160,' + (1 - qs) + ')';
-        ctx.strokeStyle = 'rgba(143,176,232,' + 0.45 * (1 - qs) + ')'; ctx.lineWidth = 1 + 3 * (1 - qs);
-        ctx.beginPath(); ctx.arc(CX, CY, rr * 0.82, 0, 6.283); ctx.stroke();
-        ctx.restore();
+      if (fl > 0) {
+        const fr = 80 + 220 * fl, m = gmix;
+        const c0 = m < 0.5 ? '230,240,255' : '255,240,205', c1 = m < 0.5 ? '150,190,255' : '244,200,120';
+        const g = ctx.createRadialGradient(SX, SY, 0, SX, SY, fr);
+        g.addColorStop(0, 'rgba(' + c0 + ',' + Math.min(1, 1.3 * fl) + ')'); g.addColorStop(0.4, 'rgba(' + c1 + ',' + 0.6 * fl + ')'); g.addColorStop(1, 'rgba(' + c1 + ',0)');
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
       }
-      const q2 = seg(0.62, 0.96);
-      if (false) {
-        const ease = 1 - Math.pow(1 - q2, 3), e0 = 1 - Math.pow(1 - Math.max(0, q2 - 0.025), 3), pa = 1 - sm(seg(0.8, 0.96));
-        ctx.lineCap = 'round';
-        for (const pt of this.parts) {
-          const tw = 0.55 + 0.45 * Math.sin(t * 4 + pt.a * 13);
-          const a1 = pt.a + pt.sw * ease, a0 = pt.a + pt.sw * e0;
-          const d1 = pt.v * ease * 950, d0 = pt.v * e0 * 950;
-          const x1 = CX + Math.cos(a1) * d1, y1 = CY + Math.sin(a1) * d1 * pt.fy;
-          const x0 = CX + Math.cos(a0) * d0, y0 = CY + Math.sin(a0) * d0 * pt.fy;
-          ctx.strokeStyle = 'rgba(' + pt.c + ',' + pa * 0.8 * tw + ')'; ctx.lineWidth = pt.s * 0.8;
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        }
+      if (burst > 0) {
+        const rad = 200 * Math.exp(3.4 * burst);
+        const g = ctx.createRadialGradient(SX, SY, 0, SX, SY, rad);
+        g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(0.35, 'rgba(255,226,160,' + (0.7 + 0.3 * burst) + ')'); g.addColorStop(1, 'rgba(240,190,110,0)');
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(255,246,225,' + Math.pow(burst, 3) + ')'; ctx.fillRect(0, 0, W, H);
+      }
+      return;
+    }
+    const bp = seg(0.78, 0.84), zi = seg(0.84, 0.93), out = 1 - sm(seg(0.89, 0.93));
+    if (out <= 0) return;
+    ctx.globalAlpha = out;
+    ctx.fillStyle = '#0E1630'; ctx.fillRect(0, 0, W, H);
+    if (ok(this.bangImg)) {
+      const e = 1 - Math.pow(1 - bp, 3);
+      const sc = (0.55 + 0.5 * e) * Math.exp(2.6 * zi * zi);
+      const bx = SX + (720 - SX) * zi, by = SY + (450 - SY) * zi, rot = -0.08 * seg(0.78, 0.93);
+      const copies = zi > 0 ? 4 : 1;
+      for (let j = 0; j < copies; j++) {
+        const s2 = sc * (1 + 0.28 * zi * j / 3), bw = 1600 * 1.05 * s2, bh = 900 * 1.05 * s2 * 941 / 941;
+        ctx.save(); ctx.globalAlpha = out * (j === 0 ? 1 : 0.35);
+        ctx.translate(bx, by); ctx.rotate(rot); ctx.drawImage(this.bangImg, -bw / 2, -bh / 2, bw, bh); ctx.restore();
       }
     }
-    ctx.globalCompositeOperation = 'source-over';
-    const flIn = sm(seg(0.47, 0.53)), fl = flIn * (1 - sm(seg(0.53, 0.545)));
-    if (fl > 0) {
-      const fr = 40 + 300 * flIn;
-      const fm = sm(seg(0.53, 0.57)), fx = OX + (CX - OX) * fm, fy = OY + (CY - OY) * fm;
-      const mk = (a) => {
-        const g2 = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr);
-        g2.addColorStop(0, 'rgba(255,250,235,' + a + ')');
-        g2.addColorStop(0.2, 'rgba(255,224,150,' + a + ')');
-        g2.addColorStop(0.55, 'rgba(235,180,90,' + a * 0.55 + ')');
-        g2.addColorStop(1, 'rgba(201,162,74,0)');
-        return g2;
-      };
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = mk(fl * 0.9); ctx.fillRect(0, 0, W, H);
-      const cov = 0;
-      ctx.globalCompositeOperation = 'source-over';
-      if (cov > 0) { ctx.fillStyle = mk(cov); ctx.fillRect(0, 0, W, H); }
-    }
-    if (p >= 0.51 && p < 0.56) {
-      const f = p < 0.53 ? sm(seg(0.51, 0.53)) : 1 - sm(seg(0.53, 0.555));
-      ctx.globalCompositeOperation = 'lighter';
-      const FR = p < 0.53 ? 60 + 1400 * sm(seg(0.51, 0.53)) : 1460 - 600 * sm(seg(0.53, 0.555));
-      const fg = ctx.createRadialGradient(CX, CY, 0, CX, CY, FR);
-      fg.addColorStop(0, 'rgba(255,250,236,' + Math.min(1, f * 1.6) + ')');
-      fg.addColorStop(0.55, 'rgba(255,226,160,' + Math.min(1, f * 1.3) + ')');
-      fg.addColorStop(1, 'rgba(240,190,110,0)');
-      ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    if (bp < 1) { ctx.globalAlpha = out; ctx.fillStyle = 'rgba(255,246,225,' + Math.pow(1 - bp, 2) + ')'; ctx.fillRect(0, 0, W, H); }
+    ctx.globalAlpha = 1;
   }
   componentDidMount() {
     this.init();
@@ -710,9 +668,10 @@ class Intro extends DCLogic {
         const sg = (a, b) => (p - a) / (b - a);
         if (this.zm) {
           const zu = Math.max(0, Math.min(1, (p - 0.30) / 0.23));
-          const Z = Math.pow(40, Math.pow(zu, 1.6));
+          const Z = Math.min(16, Math.pow(40, Math.pow(zu, 1.6)));
           this.zm.style.transform = 'scale(' + Z + ')';
-          this.zm.style.opacity = String(1 - sm2(sg(0.525, 0.545)));
+          this.zm.style.opacity = String(1 - sm2(sg(0.495, 0.505)));
+          this.zm.style.visibility = p > 0.51 ? 'hidden' : 'visible';
           if (!this.l1) { this.l1 = this.zm.querySelector('[data-l="1"]'); this.l2 = this.zm.querySelector('[data-l="2"]'); }
           if (this.l1) this.l1.style.opacity = String(sm2(sg(0.43, 0.45)));
           if (this.l2) this.l2.style.opacity = String(sm2((Z - 7) / 6));
@@ -721,6 +680,13 @@ class Intro extends DCLogic {
       const label = p < 0.3 ? 0 : p < 0.5 ? 1 : p < 0.53 ? 2 : p < 0.62 ? 3 : 4;
       const st = { skip: p < 0.9, hint: p < 0.02, replay: p > 0.97, label };
       if (st.skip !== this.state.skip || st.hint !== this.state.hint || st.replay !== this.state.replay || st.label !== this.state.label) this.setState(st);
+      if (this.uni) {
+        this.uni.active = p > 0.8;
+        const u = Math.max(0, Math.min(1, (p - 0.89) / 0.08)), S = 3 - 2 * (1 - Math.pow(1 - u, 3));
+        if (this.uniS !== S) { this.uniS = S; this.uni.cv.style.transform = S === 1 ? '' : 'scale(' + S + ')'; }
+      }
+      if (p > 0.95 && this.drewEnd) return;
+      this.drewEnd = p > 0.95;
       const ctx = this.cv.getContext('2d');
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       this.draw(ctx, p, t);
@@ -761,6 +727,7 @@ class Intro extends DCLogic {
   intro.setCanvas($('introCanvas'));
   intro.setScroller($('scroller'));
   intro.setZoom($('zoom'));
+  intro.uni = uni; uni.active = false; $('uniCanvas').style.transformOrigin = '720px 450px'; $('uniCanvas').style.willChange = 'transform';
   const vid = $('vid'); intro.vid = vid; vid.muted = true;
   fetch(vid.getAttribute('src')).then((r) => r.blob()).then((b) => { vid.src = URL.createObjectURL(b); vid.load(); }).catch(() => {});
   intro.onUpdate = () => {
