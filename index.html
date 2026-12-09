@@ -692,7 +692,7 @@ class Intro extends DCLogic {
     if (p < 0.4935) return;
     const SX = 708.3, SY = 461.3, LT = 648.9, RT = 765.7;
     const fin = sm(seg(0.4935, 0.503));
-    const d = 24 * sm(seg(0.5, 0.7));
+    const d = this.touchD || 57;
     const fl = seg(0.7, 0.74), gmix = sm(seg(0.715, 0.735)), burst = seg(0.735, 0.78);
     if (p < 0.78) {
       const zu = Math.max(0, Math.min(1, (p - 0.30) / 0.23)), Zs = Math.min(16, Math.pow(40, Math.pow(zu, 1.6))) / 16;
@@ -710,7 +710,11 @@ class Intro extends DCLogic {
           A.k = r < 0.12 ? 0 : r > 0.8 ? 2.2 : 0.7 + Math.random() * 0.8;
           A.segs = [];
           const n = A.k === 0 ? 0 : A.k > 2 ? 3 : 1 + (Math.random() < 0.5 ? 1 : 0);
-          for (let i = 0; i < n; i++) this.boltPts(LT + d, SY + 1 + (Math.random() - 0.5) * 6, RT - d, SY - 1 + (Math.random() - 0.5) * 6, 13, 5, A.segs);
+          const m = 3 + n * 2;
+          for (let i = 0; i < m; i++) {
+            const a = Math.random() * 6.283, L = 18 + Math.pow(Math.random(), 1.5) * (A.k > 2 ? 95 : 60);
+            this.boltPts(SX, SY, SX + Math.cos(a) * L, SY + Math.sin(a) * L * 0.85, L * 0.22, 4, A.segs);
+          }
         }
         const k = Math.min(1.6, A.k + fl * 1.5) * arcA;
         ctx.globalCompositeOperation = 'lighter';
