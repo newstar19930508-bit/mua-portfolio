@@ -9,22 +9,22 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Galmuri11','Galmuri9',monospace;color:#F7F2E8;-webkit-user-select:none;user-select:none}
 #view{position:fixed;inset:0;overflow:hidden;background:#000}
 #world{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0}
-#world img,.spr{image-rendering:pixelated}
+#world img,.spr,#face{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .bg{position:absolute;inset:0;width:1672px;height:941px;opacity:0;transition:opacity .5s}
 .bg.on{opacity:1}
 #sign{position:absolute;left:704px;top:274px;width:262px;height:54px;display:none;align-items:center;justify-content:center;font-family:'Galmuri11',monospace;font-weight:700;font-size:30px;letter-spacing:4px;color:#F4E6C2;text-shadow:2px 2px 0 #0d1530}
-#wol{position:absolute;width:480px;height:540px;left:0;top:0;transform-origin:50% 100%;display:none}
-#face{position:fixed;left:50%;top:0;width:min(86vw,78vh);aspect-ratio:1;transform:translate(-50%,-110%);transition:transform .9s cubic-bezier(.3,.9,.3,1);pointer-events:none;image-rendering:pixelated}
-#face.in{transform:translate(-50%,-8%)}
+#wol{position:absolute;width:480px;height:544px;left:0;top:0;transform-origin:50% 100%;display:none}
+#face{position:fixed;left:50%;top:50%;width:min(86vw,80vh);aspect-ratio:1;transform:translate(30vw,75vh) rotate(28deg);transition:transform 1s cubic-bezier(.3,.9,.3,1),rotate .35s cubic-bezier(.4,0,.3,1);transform-origin:50% 60%;pointer-events:none}
+#face.in{transform:translate(-50%,-42%) rotate(0deg)}
 #lids{position:fixed;inset:0;background:#000;pointer-events:none}
-#box{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(920px,92vw);min-height:92px;box-sizing:border-box;padding:18px 22px 22px;background:rgba(16,20,44,.92);border:4px solid #F7F2E8;box-shadow:0 0 0 4px #16204a,6px 6px 0 4px rgba(0,0,0,.35);font-size:clamp(15px,2.2vw,20px);line-height:1.6;display:none}
-#name{position:absolute;left:14px;top:-22px;padding:4px 12px;background:#C9A24A;color:#16204a;border:3px solid #F7F2E8;font-size:14px;font-weight:700;display:none}
-#more{position:absolute;right:14px;bottom:8px;font-size:14px;animation:blink 1s steps(1) infinite;display:none}
+#box{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(1180px,92vw);min-height:clamp(92px,13vh,170px);box-sizing:border-box;padding:clamp(18px,2.2vh,30px) clamp(22px,2vw,40px) clamp(22px,2.6vh,36px);background:rgba(16,20,44,.92);border:4px solid #F7F2E8;box-shadow:0 0 0 4px #16204a,6px 6px 0 4px rgba(0,0,0,.35);font-size:clamp(16px,1.7vw,32px);line-height:1.6;display:none}
+#name{position:absolute;left:14px;top:calc(-1 * clamp(22px,1.8vw,36px));padding:4px 14px;background:#C9A24A;color:#16204a;border:3px solid #F7F2E8;font-size:clamp(14px,1.1vw,22px);font-weight:700;display:none}
+#more{position:absolute;right:16px;bottom:10px;font-size:clamp(14px,1.1vw,22px);animation:blink 1s steps(1) infinite;display:none}
 @keyframes blink{50%{opacity:0}}
-#choices{position:fixed;right:max(4vw,calc(50% - 460px));bottom:calc(140px + env(safe-area-inset-bottom));background:rgba(16,20,44,.94);border:4px solid #F7F2E8;box-shadow:0 0 0 4px #16204a;padding:10px 18px;display:none;font-size:clamp(15px,2.2vw,19px)}
-#choices button{display:block;width:100%;text-align:left;background:none;border:none;color:#F7F2E8;font:inherit;padding:8px 4px 8px 26px;position:relative;cursor:pointer}
+#choices{position:fixed;right:max(4vw,calc(50% - 590px));bottom:calc(clamp(140px,19vh,260px) + env(safe-area-inset-bottom));background:rgba(16,20,44,.94);border:4px solid #F7F2E8;box-shadow:0 0 0 4px #16204a;padding:clamp(10px,1.2vh,18px) clamp(18px,1.6vw,30px);display:none;font-size:clamp(16px,1.6vw,30px)}
+#choices button{display:block;width:100%;text-align:left;background:none;border:none;color:#F7F2E8;font:inherit;padding:.45em .3em .45em 1.6em;position:relative;cursor:pointer}
 #choices button.sel::before{content:'▶';position:absolute;left:2px;color:#C9A24A}
-#skip{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:20;background:rgba(16,20,44,.6);border:2px solid rgba(247,242,232,.6);color:#F7F2E8;font:inherit;font-size:13px;padding:10px 14px;cursor:pointer}
+#skip{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:20;background:rgba(16,20,44,.6);border:2px solid rgba(247,242,232,.6);color:#F7F2E8;font:inherit;font-size:clamp(13px,.9vw,18px);padding:10px 14px;cursor:pointer}
 a.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,238,232,.5);background:rgba(14,22,48,.45);color:#F2EEE8}
 #flash{position:fixed;inset:0;background:#FFE7A8;opacity:0;pointer-events:none;transition:opacity 1s}
 #end{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F6EEE3;color:#2B2A2E;text-align:center;padding:24px}
@@ -36,14 +36,14 @@ a.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-inde
 <body>
 <div id="view">
   <div id="world">
-    <img class="bg" id="bgSky" src="ediya/sky.webp" alt="">
-    <img class="bg" id="bgCafe" src="ediya/cafe.webp" alt="">
-    <img class="bg" id="bgOpen" src="ediya/cafe_open.webp" alt="">
+    <img class="bg" id="bgSky" src="ediya/sky.png" alt="">
+    <img class="bg" id="bgCafe" src="ediya/cafe.png" alt="">
+    <img class="bg" id="bgOpen" src="ediya/cafe_open.png" alt="">
     <div id="sign">EDIYA</div>
-    <img id="wol" class="spr" src="ediya/w_sit.webp" alt="">
+    <img id="wol" class="spr" src="ediya/w_sit.png" alt="">
   </div>
 </div>
-<img id="face" src="ediya/w_face1.webp" alt="">
+<img id="face" src="ediya/w_face1.png" alt="">
 <div id="lids"></div>
 <div id="flash"></div>
 <div id="box" role="status" aria-live="polite"><div id="name">월이</div><span id="txt"></span><span id="more">▼</span></div>
@@ -64,7 +64,7 @@ const W = 1672, H = 941;
 let skipping = false, runId = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, skipping ? 0 : ms));
 // 미리 불러오기
-['w_face1','w_face2','w_face3','w_sit','w_bark','w_angry','w_walk1','w_walk2'].forEach((n) => { const i = new Image(); i.src = 'ediya/' + n + '.webp'; });
+['w_face1','w_face2','w_face3','w_sit','w_bark','w_angry','w_walk1','w_walk2'].forEach((n) => { const i = new Image(); i.src = 'ediya/' + n + '.png'; });
 
 // 카메라: 세계(1672×941)를 화면에 꽉 차게 + 확대
 const cam = { s: 1, fx: 836, fy: 470 };
@@ -128,8 +128,8 @@ const choose = (opts) => new Promise((res) => {
 
 // 월이 (발 위치 x,y와 크기 s, 세계 좌표)
 const W0 = { x: 836, y: 790, s: 0.5 };
-const placeWol = (x, y, s, flip) => { wol.style.transform = 'translate(' + (x - 240) + 'px,' + (y - 540) + 'px) scale(' + s + ')' + (flip ? ' scaleX(-1)' : ''); };
-const sprite = (n) => { wol.src = 'ediya/w_' + n + '.webp'; };
+const placeWol = (x, y, s, flip) => { wol.style.transform = 'translate(' + (x - 240) + 'px,' + (y - 544) + 'px) scale(' + s + ')' + (flip ? ' scaleX(-1)' : ''); wol.style.imageRendering = s < 0.3 ? 'auto' : ''; };
+const sprite = (n) => { wol.src = 'ediya/w_' + n + '.png'; };
 const bark = async (n = 3, base = 'sit') => {
   for (let i = 0; i < n; i++) { sprite('bark'); placeWol(W0.x, W0.y - 14, W0.s); await sleep(200); sprite(base); placeWol(W0.x, W0.y, W0.s); await sleep(220); }
 };
@@ -160,7 +160,7 @@ const run = async () => {
   const me = ++runId; skipping = false;
   $('end').style.display = 'none'; $('skip').style.display = ''; $('flash').style.opacity = '0';
   cam.s = 1; cam.fx = 836; cam.fy = 470; fit();
-  show('bgSky'); wol.style.display = 'none'; wol.style.opacity = '1'; $('sign').style.display = 'none'; face.className = ''; face.src = 'ediya/w_face1.webp'; face.style.rotate = '';
+  show('bgSky'); wol.style.display = 'none'; wol.style.opacity = '1'; $('sign').style.display = 'none'; face.className = ''; face.src = 'ediya/w_face1.png'; face.style.rotate = '';
   setLids(0, 8); hideBox();
   await sleep(700);
   await openEyes();
@@ -168,9 +168,11 @@ const run = async () => {
   hideBox();
   // 월이 얼굴이 들여다봄
   face.classList.add('in'); await sleep(1300);
-  face.src = 'ediya/w_face2.webp'; await sleep(900);
-  face.src = 'ediya/w_face3.webp'; face.style.rotate = '-3deg'; await sleep(1100);
-  face.style.rotate = ''; face.classList.remove('in'); await sleep(900);
+  // 갸우뚱: 좌우로 까딱
+    for (const d of ['-12deg', '10deg', '-12deg', '0deg']) { face.style.rotate = d; await sleep(380); }
+  await sleep(250);
+  face.src = 'ediya/w_face3.png'; await sleep(1200);
+  face.style.rotate = ''; face.classList.remove('in'); await sleep(1000);
   await closeEyes();
   await say('일어나자.');
   hideBox();
