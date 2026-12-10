@@ -30,11 +30,11 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
 #mob .dsc{font-size:14px;line-height:1.6;margin:0 0 16px;color:#E6E2DA}
 #mob .row{display:flex;gap:10px;font-size:13px;color:#E6E2DA;padding:7px 0;border-top:1px solid rgba(242,238,232,.12)}
 #mob .row b{width:56px;flex:none;font-weight:500;color:#C9A24A}
-#mob .go{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(201,162,74,.7);background:rgba(201,162,74,.12);color:#F2EEE8;font-size:14px;font-family:inherit}
+#mob .go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(242,238,232,.16);background:rgba(201,162,74,.16);color:#F2EEE8;font-size:14px;font-family:inherit}
 #mob .go[disabled]{opacity:.45}
 #mob .nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:11px;color:#8E97B3}
 #mob .dots{display:flex;gap:6px}#mob .dots i{width:6px;height:6px;border-radius:50%;background:rgba(242,238,232,.25)}#mob .dots i.on{background:#C9A24A}
-#mob .back{background:none;border:none;color:#8E97B3;font-size:11px;font-family:inherit;padding:8px 0}
+#mob .back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#8E97B3;font-size:11px;font-family:inherit;padding:8px 0}
 #mobArt{position:fixed;left:0;right:0;top:0;height:60vh;z-index:25;display:none;align-items:center;justify-content:center;pointer-events:none}
 #mobArt img,#mobArt canvas{height:auto;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1);opacity:0;transform:scale(.6)}
 #mobArt.on img,#mobArt.on canvas{opacity:1;transform:scale(1)}
@@ -89,15 +89,15 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
   <div id="sub" class="layer hide" style="z-index:20;background:#0E1630;opacity:0;transition:opacity .6s">
     <video id="subVid" muted loop playsinline preload="none" style="position:absolute;inset:0;width:1440px;height:900px;object-fit:cover"></video>
     <img id="subImg" alt="" style="position:absolute;inset:0;width:1440px;height:900px;object-fit:cover">
-    <button id="subBack" type="button" class="pill" style="left:48px;top:36px;border:1px solid rgba(242,238,232,.5);background:rgba(14,22,48,.45)">← 우주로</button>
+    <button id="subBack" type="button" class="pill" style="left:48px;top:36px;border:1px solid rgba(242,238,232,.16);background:rgba(14,22,48,.42)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>우주로</button>
   </div>
-  <button id="bSkip" type="button" class="pill" style="right:48px;top:36px;border:1px solid rgba(242,238,232,.4);background:rgba(14,22,48,.35)">건너뛰기</button>
+  <button id="bSkip" type="button" class="pill" style="right:48px;top:36px;border:1px solid rgba(242,238,232,.16);background:rgba(14,22,48,.42)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7-7 7"/><path d="M13 5l7 7-7 7"/></svg>건너뛰기</button>
   <div id="bHint" style="position:absolute;left:0;right:0;bottom:56px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none">
     <p style="margin:0;font-size:13px;letter-spacing:.2em;color:#F2EEE8">SCROLL</p>
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2EEE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
   </div>
-  <button id="bAuto" type="button" class="pill" style="right:48px;bottom:36px;border:1px solid rgba(201,162,74,.6);background:rgba(14,22,48,.6)">자동으로 보기</button>
-  <button id="bReplay" type="button" class="pill hide" style="right:48px;bottom:36px;border:1px solid rgba(201,162,74,.7);background:rgba(14,22,48,.7)">
+  <button id="bAuto" type="button" class="pill" style="right:48px;bottom:36px;border:1px solid rgba(242,238,232,.16);background:rgba(14,22,48,.42)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg><span>자동으로 보기</span></button>
+  <button id="bReplay" type="button" class="pill hide" style="right:48px;bottom:36px;border:1px solid rgba(242,238,232,.16);background:rgba(14,22,48,.42)">
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
     처음으로
   </button>
@@ -169,7 +169,7 @@ class Universe extends DCLogic {
   constructor(...args) {
     super(...args);
     this.state = { hover: -1, cardX: 0, cardY: 0 };
-    this.CX = 720; this.CY = 450; this.FL = 0.42;
+    this.CX = 720; this.CY = 450; this.FL = 0.3;
     this.mx = 0; this.my = 0; this.tmx = 0; this.tmy = 0;
     const P = {
       cobalt: { deep: [[20, 34, 79], [29, 53, 112]], mid: [[46, 79, 160], [61, 99, 191], [63, 127, 140]], light: [[92, 127, 208], [143, 176, 232]], acc: [[201, 162, 74], [227, 196, 110], [244, 222, 156]], acc2: [[242, 238, 232]] },
@@ -743,15 +743,30 @@ class Universe extends DCLogic {
       ctx.restore();
     }
   }
+  spreadBlur(ctx) {   // 태양 뒤 배경: 가장자리는 연하게, 가운데로 갈수록 강하게 번지는 블러
+    if (!this.sbA) { const mk = () => { const c = document.createElement('canvas'); c.width = 720; c.height = 450; return c; }; this.sbA = mk(); this.sbB = mk(); }
+    const A = this.sbA.getContext('2d'), B = this.sbB.getContext('2d'), sx = this.cx / 2, sy = this.cy / 2;
+    A.setTransform(1, 0, 0, 1, 0, 0); A.clearRect(0, 0, 720, 450); A.drawImage(this.cv, 0, 0, 720, 450);
+    for (const [bl, r0, r1, a] of [[3, 60, 330, 0.9], [8, 30, 220, 1]]) {
+      B.globalCompositeOperation = 'source-over'; B.clearRect(0, 0, 720, 450);
+      B.filter = 'blur(' + bl + 'px)'; B.drawImage(this.sbA, 0, 0); B.filter = 'none';
+      const g = B.createRadialGradient(sx, sy, r0, sx, sy, r1);
+      for (let i = 0; i <= 8; i++) { const x = i / 8; g.addColorStop(x, 'rgba(0,0,0,' + (a * Math.pow(1 - x, 1.8)).toFixed(3) + ')'); }
+      B.globalCompositeOperation = 'destination-in'; B.fillStyle = g; B.fillRect(0, 0, 720, 450);
+      const s = ctx.getTransform(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(this.sbB, 0, 0, this.cv.width, this.cv.height); ctx.restore();
+      A.drawImage(this.sbB, 0, 0);
+    }
+  }
   draw(ctx, t) {
     this.bg(ctx, t);
     this.cx = this.CX + this.mx * 12; this.cy = this.CY + this.my * 8;
+    this.spreadBlur(ctx);
     this.starGlow(ctx, t);
     if (this.props.orbitLines ?? true) this.orbits(ctx, t);
     this.cfg.forEach((c, i) => {
       const th = c.ph + this.ot * 0.5 / Math.pow(c.orbit / 225, 1.5) * 0.12;
       const d = Math.sin(th);
-      this.pos[i] = { x: this.cx + Math.cos(th) * c.orbit, y: this.cy + d * c.orbit * this.FL, d, k: 0.72 + 0.42 * (d + 1) / 2 };
+      this.pos[i] = { x: this.cx + Math.cos(th) * c.orbit, y: this.cy + d * c.orbit * this.FL, d, k: 0.5 + 0.85 * Math.pow((d + 1) / 2, 1.2) };
     });
     const idx = this.cfg.map((c, i) => i).sort((a, b) => this.pos[a].d - this.pos[b].d);
     let starDrawn = false;
@@ -998,7 +1013,7 @@ class Intro extends DCLogic {
       if (!this.cv) return;
       if (this.state.auto && this.sc) {
         const m = this.max();
-        this.sc.scrollTop = Math.min(m, this.sc.scrollTop + m / (10 * 60));
+        this.sc.scrollTop = Math.min(m, this.sc.scrollTop + m / (10 * 60) * (this.p > 0.5 && this.p < 0.62 ? 2.2 : 1));
         if (this.sc.scrollTop >= m - 1) this.setState({ auto: false });
       }
       const target = this.sc ? this.sc.scrollTop / this.max() : 0;
@@ -1029,7 +1044,7 @@ class Intro extends DCLogic {
           if (this.l2) this.l2.style.opacity = String(sm2(sg(0.495, 0.512)));
           if (!this.sp) this.sp = Array.from(this.zm.querySelectorAll('[data-s]'));
           const sv = 6 * Math.max(0, Math.min(1, sg(0.512, 0.6)));
-          if (!this.fk || now - this.fk.t > 70) this.fk = { t: now, k: Math.random() < 0.2 ? 0.55 : 0.85 + Math.random() * 0.15 };
+          if (!this.fk || now - this.fk.t > 32) this.fk = { t: now, k: Math.random() < 0.2 ? 0.55 : 0.85 + Math.random() * 0.15 };
           const top = sv > 0 ? Math.min(5, Math.ceil(sv) - 1) : -1;
           this.sp.forEach((el, i) => { let o = Math.max(0, Math.min(1, sv - i)); if (i === top && p < 0.6) o *= this.fk.k; el.style.opacity = String(o); });
         }
@@ -1069,7 +1084,8 @@ class Intro extends DCLogic {
   const fit = () => {
     const s = Math.min(innerWidth / 1440, innerHeight / 900); stage.style.transform = 'scale(' + s + ')';
     const wide = innerWidth / innerHeight > 1440 / 900 + 0.01, tall = innerWidth / innerHeight < 1440 / 900 - 0.01;
-    const m = wide ? 'linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%)' : tall ? 'linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%)' : 'none';
+    const G = ' transparent 0, rgba(0,0,0,.18) 6%, rgba(0,0,0,.55) 14%, #000 26%, #000 74%, rgba(0,0,0,.55) 86%, rgba(0,0,0,.18) 94%, transparent 100%)';
+    const m = wide ? 'linear-gradient(to right,' + G : tall ? 'linear-gradient(to bottom,' + G : 'none';
     stage.style.webkitMaskImage = m; stage.style.maskImage = m;
   };
   addEventListener('resize', fit); fit();
@@ -1100,7 +1116,7 @@ class Intro extends DCLogic {
     $('bSkip').classList.toggle('hide', !v.showSkip);
     $('bHint').classList.toggle('hide', !v.showHint);
     $('bAuto').classList.toggle('hide', !v.showAuto);
-    $('bAuto').textContent = v.autoLabel;
+    if ($('bAuto').dataset.l !== v.autoLabel) { $('bAuto').dataset.l = v.autoLabel; $('bAuto').innerHTML = (v.autoLabel === '멈추기' ? '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>' : '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>') + '<span>' + v.autoLabel + '</span>'; }
     $('bReplay').classList.toggle('hide', !v.showReplay);
     $('uniUi').style.opacity = v.showReplay ? '1' : '0';
   };
@@ -1183,9 +1199,9 @@ class Intro extends DCLogic {
       const c = uni.cfg[id], soon = !c.img || c.soon;
       h = '<p class="code">' + (soon ? 'COMING SOON' : 'PROJECT') + '</p><p class="ttl">' + c.title + '</p><p class="typ">' + c.name + ' · ' + c.type + '</p>'
         + '<p class="dsc">' + (c.desc || '다음 이야기를 준비하고 있어요') + '</p>'
-        + (c.sub ? '<button class="go" type="button" id="mobGo">들어가기</button>' : '<button class="go" type="button" disabled>준비 중</button>');
+        + (c.sub ? '<button class="go" type="button" id="mobGo">들어가기<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>' : '<button class="go" type="button" disabled>준비 중</button>');
     }
-    mob.innerHTML = h + '<div class="nav">' + dots + '<span>← 밀어서 넘기기 →</span><button class="back" type="button" id="mobBack">처음으로</button></div>';
+    mob.innerHTML = h + '<div class="nav">' + dots + '<span>← 밀어서 넘기기 →</span><button class="back" type="button" id="mobBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>처음으로</button></div>';
     const g = $('mobGo'); if (g) g.onclick = () => openSub(uni.cfg[id]);
     $('mobBack').onclick = () => { focusOn = false; mob.classList.remove('on'); setTimeout(() => { mob.style.display = 'none'; }, 500); uni.freeze = false; uni.setState({ hover: -1 }); intro.replay(); };
   };
@@ -1227,7 +1243,7 @@ class Intro extends DCLogic {
     stage.style.transform = 'translate(' + ((720 - cur.Tx) * cur.S) + 'px,' + ((450 - cur.Ty) * cur.S + cur.oy) + 'px) scale(' + cur.S + ')';
     stage.classList.toggle('blurred', focusOn);
     if (!focusOn && artId !== null) hideArt();
-    stage.style.webkitMaskImage = stage.style.maskImage = focusOn ? 'none' : 'linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%)';
+    stage.style.webkitMaskImage = stage.style.maskImage = focusOn ? 'none' : 'linear-gradient(to bottom, transparent 0, rgba(0,0,0,.18) 6%, rgba(0,0,0,.55) 14%, #000 26%, #000 74%, rgba(0,0,0,.55) 86%, rgba(0,0,0,.18) 94%, transparent 100%)';
     $('uniUi').style.visibility = focusOn ? 'hidden' : '';
     $('bReplay').style.visibility = focusOn ? 'hidden' : '';
   };
