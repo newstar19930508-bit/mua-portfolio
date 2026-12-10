@@ -83,12 +83,12 @@ class Universe extends DCLogic {
       violet: { deep: [[40, 30, 70], [55, 40, 90]], mid: [[90, 70, 140], [110, 90, 160]], light: [[170, 150, 210], [210, 195, 230]], acc: [[201, 162, 74]], acc2: [[242, 238, 232]] }
     };
     this.cfg = [
-      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 12, orbit: 95, ph: 4.4, tilt: 0.5, spin: 0.14, vort: 2, bands: 6, wave: 0.25, seed: 53, base: ['#1E5A4A', '#3E8A70', '#123A30'], atmo: '150,220,190', P: P.teal, ring: null },
+      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_teal.webp', soon: true, R: 13, orbit: 95, ph: 4.4, spinImg: 0.05 },
       { title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'planet_bean3.webp', R: 48, orbit: 190, ph: 0.1 },
       { title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { type: 'video', src: 'hanok_craft.mp4' }, R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
       { title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { type: 'img', src: 'daecheong.jpg' }, R: 33, orbit: 380, ph: 0.85, sway: true },
-      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 22, orbit: 490, ph: 3.7, tilt: 0.32, spin: 0.12, vort: 6, bands: 0, wave: 0.45, seed: 11, base: ['#14506A', '#2E7A96', '#0E3448'], atmo: '143,200,232', P: P.cobalt, ring: null },
-      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 20, orbit: 610, ph: 5.0, tilt: 0.35, spin: 0.22, vort: 3, bands: 0, wave: 0.35, seed: 67, base: ['#4C3884', '#7E64BC', '#30245C'], atmo: '190,170,230', P: P.violet, ring: null }
+      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_cobalt.webp', soon: true, R: 22, orbit: 490, ph: 3.7, spinImg: -0.04 },
+      { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_violet.webp', soon: true, R: 20, orbit: 610, ph: 5.0, spinImg: 0.06 }
     ];
     this.ORB = [95, 190, 285, 380, 490, 610];
     this.pos = this.cfg.map(() => ({ x: 0, y: 0, k: 1, d: 0 }));
@@ -632,7 +632,7 @@ class Universe extends DCLogic {
       setCanvas: this.setCanvas, onMove: this.onMove, onLeave: this.onLeave,
       hasHover: h >= 0, cursor: h >= 0 ? 'pointer' : 'default',
       cardX: this.state.cardX, cardY: this.state.cardY,
-      cardCode: c ? (c.img ? 'PROJECT' : 'COMING SOON') : '', cardTitle: c ? c.title : '', cardType: c ? c.name + ' · ' + c.type : ''
+      cardCode: c ? (c.img && !c.soon ? 'PROJECT' : 'COMING SOON') : '', cardTitle: c ? c.title : '', cardType: c ? c.name + ' · ' + c.type : ''
     };
   }
 }
