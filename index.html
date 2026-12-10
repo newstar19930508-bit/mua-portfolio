@@ -173,8 +173,8 @@ class Universe extends DCLogic {
     this.cfg = [
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_teal.webp', soon: true, R: 13, orbit: 95, ph: 4.4, spinImg: 0.05 },
       { desc: '익숙한 커피를 다시 보게 만드는 리브랜딩', title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'bean_body.webp', saturn: { strip: 'ring_strip.webp', loopW: 320, sec: 30 }, R: 48, orbit: 190, ph: 0.1 },
-      { desc: '공방과 세계의 공예 재료, 사라져가는 전통 공예를 한 문 안에', title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { type: 'video', src: 'hanok_craft.mp4' }, R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
-      { desc: '비워 두어야 채워지는 향, 무아의 디퓨저 브랜드', title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { type: 'img', src: 'daecheong.jpg' }, R: 33, orbit: 380, ph: 0.85, sway: true },
+      { desc: '공방과 세계의 공예 재료, 사라져가는 전통 공예를 한 문 안에', title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { href: 'craft.html' }, R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
+      { desc: '비워 두어야 채워지는 향, 무아의 디퓨저 브랜드', title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { href: 'scent.html' }, R: 33, orbit: 380, ph: 0.85, sway: true },
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_cobalt.webp', soon: true, R: 22, orbit: 490, ph: 3.7, spinImg: -0.04 },
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_violet.webp', soon: true, R: 20, orbit: 610, ph: 5.0, spinImg: 0.06 }
     ];
@@ -1103,6 +1103,7 @@ class Intro extends DCLogic {
   sc.addEventListener('mouseleave', () => uni.onLeave());
   const sub = $('sub'), subVid = $('subVid'), subImg = $('subImg');
   const openSub = (c) => {
+    if (c.sub.href) { try { sessionStorage.setItem('muaReturn', String(uni.cfg.indexOf(c))); } catch (e) {} location.href = c.sub.href; return; }
     subVid.classList.toggle('hide', c.sub.type !== 'video'); subImg.classList.toggle('hide', c.sub.type !== 'img');
     if (c.sub.type === 'video') { subVid.src = c.sub.src; subVid.play().catch(() => {}); } else subImg.src = c.sub.src;
     sub.classList.remove('hide'); requestAnimationFrame(() => { sub.style.opacity = '1'; });
@@ -1173,17 +1174,17 @@ class Intro extends DCLogic {
       // 오프닝: 전체 → 회전하며 당겨서 꽉 채움 → 우주가 열릴 때 다시 전체
       const k = sm((p - 0.12) / 0.2) * (1 - sm((p - 0.8) / 0.08));
       S = s0 + (s1 - s0) * k; Tx = 720 + (732.9 - 720) * k; Ty = 450 + (464.7 - 450) * k;
-      if (p > 0.97) { if (!endAt) endAt = performance.now(); if (performance.now() - endAt > 1400) { focusOn = true; uni.freeze = true; fIdx = 0; uni.setState({ hover: -1 }); panel(); mob.style.display = 'block'; requestAnimationFrame(() => mob.classList.add('on')); } }
+      if (p > 0.9) { if (!endAt) endAt = performance.now(); if (performance.now() - endAt > 250) { focusOn = true; uni.freeze = true; fIdx = 0; uni.setState({ hover: -1 }); panel(); mob.style.display = 'block'; requestAnimationFrame(() => mob.classList.add('on')); } }
       else endAt = 0;
     } else {
       // 초점: 위쪽 1/3 지점에 태양이나 행성
       const id = order[fIdx];
       const P = id < 0 ? { x: uni.cx, y: uni.cy } : uni.pos[id];
       const r = id < 0 ? 62 : uni.cfg[id].R * (P.k || 1) * 1.35 * (uni.cfg[id].saturn ? 0.62 : 1);
-      S = Math.min(4.5, (W * 0.24) / r); Tx = P.x; Ty = P.y; oy = (0.3 - 0.5) * H;
+      S = Math.min(8, (W * 0.36) / r); Tx = P.x; Ty = P.y; oy = (0.3 - 0.5) * H;
     }
     if (!cur) cur = { S, Tx, Ty, oy };
-    const e = focusOn ? 1 - Math.exp(-mdt * 4) : 1;
+    const e = focusOn ? 1 - Math.exp(-mdt * 5) : 1;
     cur.S += (S - cur.S) * e; cur.Tx += (Tx - cur.Tx) * e; cur.Ty += (Ty - cur.Ty) * e; cur.oy += (oy - cur.oy) * e;
     stage.style.transform = 'translate(' + ((720 - cur.Tx) * cur.S) + 'px,' + ((450 - cur.Ty) * cur.S + cur.oy) + 'px) scale(' + cur.S + ')';
     stage.style.webkitMaskImage = stage.style.maskImage = focusOn ? 'none' : 'linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%)';
@@ -1191,6 +1192,15 @@ class Intro extends DCLogic {
     $('bReplay').style.visibility = focusOn ? 'hidden' : '';
   };
   requestAnimationFrame(mobLoop);
+  const backTo = () => {
+    let r = null; try { r = sessionStorage.getItem('muaReturn'); sessionStorage.removeItem('muaReturn'); } catch (e) {}
+    if (r === null) return;
+    const id = +r; intro.skip(); const tEnd = performance.now() + 4000; let touched = false; const stop = () => { touched = true; }; addEventListener('wheel', stop, { once: true }); addEventListener('touchstart', stop, { once: true }); const hold = () => { if (touched) return; if (sc.scrollTop < intro.max() - 2) intro.skip(); if (performance.now() < tEnd) requestAnimationFrame(hold); }; requestAnimationFrame(hold);
+    if (MQ.matches) { fIdx = Math.max(0, order.indexOf(id)); focusOn = true; uni.freeze = true; uni.setState({ hover: id }); panel(); mob.style.display = 'block'; mob.classList.add('on'); cur = null; }
+  };
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  backTo();
+  addEventListener('pageshow', (e) => { if (e.persisted) backTo(); });
   $('portraitOk').onclick = () => { document.body.classList.add('portrait-ok'); };
   // 화면 위아래(또는 좌우) 빈 곳에서도 스크롤되게: 무대 밖 입력을 스크롤러로 넘김
   const wrapEl = $('wrap'), scl = () => (stage.getBoundingClientRect().height / 900) || 1;
