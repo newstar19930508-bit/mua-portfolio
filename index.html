@@ -1139,7 +1139,7 @@ class Intro extends DCLogic {
   // ───── 세로 폰 전용: 오프닝은 꽉 차게 당기고, 끝나면 태양·행성을 하나씩 넘겨 보기 ─────
   const MQ = matchMedia('(orientation: portrait) and (max-width: 900px)');
   const mob = $('mob');
-  const HI = { 'planet_teal.webp': 'hi_teal.webp', 'planet_cobalt.webp': 'hi_cobalt.webp', 'planet_violet.webp': 'hi_violet.webp' };
+  const HI = { 'planet_inf.webp': 'hi_inf.webp', 'planet_yarn.webp': 'hi_yarn.webp', 'planet_teal.webp': 'hi_teal.webp', 'planet_cobalt.webp': 'hi_cobalt.webp', 'planet_violet.webp': 'hi_violet.webp' };
   const art = $('mobArt'); let artId = null, beanCv = null, beanPl = null, beanIm = null;
   const showArt = (id) => {
     if (artId === id) return; artId = id; art.classList.remove('on');
