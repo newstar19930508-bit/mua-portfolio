@@ -21,7 +21,20 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 #rotate p{margin:0}
 #rotate button{margin-top:10px;background:none;border:1px solid rgba(242,238,232,.35);color:#B8C0D6;border-radius:999px;padding:10px 18px;font-size:12px;font-family:inherit}
-@media (orientation:portrait) and (max-width:900px){body:not(.portrait-ok) #rotate{display:flex}}
+
+#mob{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:28px 26px calc(26px + env(safe-area-inset-bottom));display:none;color:#F2EEE8;font-family:'Noto Sans KR',sans-serif;background:linear-gradient(to bottom,rgba(10,16,38,0) 0%,rgba(10,16,38,.82) 22%,rgba(8,12,30,.95) 100%);opacity:0;transition:opacity .5s}
+#mob.on{opacity:1}
+#mob .code{font-size:11px;letter-spacing:.2em;color:#C9A24A;margin:0 0 6px}
+#mob .ttl{font-family:'Noto Serif KR',serif;font-size:22px;font-weight:600;margin:0 0 4px}
+#mob .typ{font-size:12px;color:#B8C0D6;margin:0 0 10px}
+#mob .dsc{font-size:14px;line-height:1.6;margin:0 0 16px;color:#E6E2DA}
+#mob .row{display:flex;gap:10px;font-size:13px;color:#E6E2DA;padding:7px 0;border-top:1px solid rgba(242,238,232,.12)}
+#mob .row b{width:56px;flex:none;font-weight:500;color:#C9A24A}
+#mob .go{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(201,162,74,.7);background:rgba(201,162,74,.12);color:#F2EEE8;font-size:14px;font-family:inherit}
+#mob .go[disabled]{opacity:.45}
+#mob .nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:11px;color:#8E97B3}
+#mob .dots{display:flex;gap:6px}#mob .dots i{width:6px;height:6px;border-radius:50%;background:rgba(242,238,232,.25)}#mob .dots i.on{background:#C9A24A}
+#mob .back{background:none;border:none;color:#8E97B3;font-size:11px;font-family:inherit;padding:8px 0}
 </style>
 </head>
 <body>
@@ -31,6 +44,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
   <p style="font-size:13px;color:#B8C0D6;line-height:1.6">가로 화면에서 우주가 더 크게 펼쳐져요.<br>돌려도 그대로라면 화면 회전 잠금을 꺼 주세요.</p>
   <button type="button" id="portraitOk">세로로 그냥 볼게요</button>
 </div>
+<div id="mob" aria-live="polite"></div>
 <div id="wrap"><div id="stage">
   <canvas id="uniCanvas" class="layer" width="2880" height="1800" role="img" aria-label="가운데 빛나는 별을 중심으로 행성 여섯 개가 궤도를 도는 우주"></canvas>
   <div id="scroller" class="layer">
@@ -158,9 +172,9 @@ class Universe extends DCLogic {
     };
     this.cfg = [
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_teal.webp', soon: true, R: 13, orbit: 95, ph: 4.4, spinImg: 0.05 },
-      { title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'bean_body.webp', saturn: { strip: 'ring_strip.webp', loopW: 320, sec: 30 }, R: 48, orbit: 190, ph: 0.1 },
-      { title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { type: 'video', src: 'hanok_craft.mp4' }, R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
-      { title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { type: 'img', src: 'daecheong.jpg' }, R: 33, orbit: 380, ph: 0.85, sway: true },
+      { desc: '익숙한 커피를 다시 보게 만드는 리브랜딩', title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'bean_body.webp', saturn: { strip: 'ring_strip.webp', loopW: 320, sec: 30 }, R: 48, orbit: 190, ph: 0.1 },
+      { desc: '공방과 세계의 공예 재료, 사라져가는 전통 공예를 한 문 안에', title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { type: 'video', src: 'hanok_craft.mp4' }, R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
+      { desc: '비워 두어야 채워지는 향, 무아의 디퓨저 브랜드', title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { type: 'img', src: 'daecheong.jpg' }, R: 33, orbit: 380, ph: 0.85, sway: true },
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_cobalt.webp', soon: true, R: 22, orbit: 490, ph: 3.7, spinImg: -0.04 },
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_violet.webp', soon: true, R: 20, orbit: 610, ph: 5.0, spinImg: 0.06 }
     ];
@@ -749,7 +763,7 @@ class Universe extends DCLogic {
       const dt = this.last == null ? 0.016 : Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
       this.mx += (this.tmx - this.mx) * 0.04; this.my += (this.tmy - this.my) * 0.04;
-      this.ov += ((this.state.hover >= 0 ? 0 : 1) - this.ov) * 0.08;
+      this.ov += ((this.freeze ? 0.3 : this.state.hover >= 0 ? 0 : 1) - this.ov) * 0.08;
       this.ot += dt * sp * this.ov;
       const t = (now - t0) / 1000 * sp;
       this.sc = this.sc.map((v, i) => v + ((this.state.hover === i ? 1.35 : 1) - v) * 0.1);
@@ -1101,16 +1115,79 @@ class Intro extends DCLogic {
   let touchPrev = -2, lastType = 'mouse';
   sc.addEventListener('pointerdown', (e) => {
     lastType = e.pointerType;
-    if (e.pointerType === 'mouse' || intro.p <= 0.86) return;
+    if (e.pointerType === 'mouse' || intro.p <= 0.86 || MQ.matches) return;
     touchPrev = uni.state.hover;
     uni.onMove({ clientX: e.clientX, clientY: e.clientY, currentTarget: $('uniCanvas') });
   });
   sc.addEventListener('click', () => {
-    if (intro.p <= 0.86) return;
+    if (intro.p <= 0.86 || MQ.matches) return;
     const h = uni.state.hover; if (h < 0) return;
     if (lastType !== 'mouse' && touchPrev !== h) return;  // 첫 탭은 카드만
     const c = uni.cfg[h]; if (c.sub) openSub(c);
   });
+
+  // ───── 세로 폰 전용: 오프닝은 꽉 차게 당기고, 끝나면 태양·행성을 하나씩 넘겨 보기 ─────
+  const MQ = matchMedia('(orientation: portrait) and (max-width: 900px)');
+  const mob = $('mob');
+  const order = [-1, ...uni.cfg.map((c, i) => i).sort((a, b) => ((uni.cfg[a].soon || !uni.cfg[a].img) - (uni.cfg[b].soon || !uni.cfg[b].img)) || uni.cfg[a].orbit - uni.cfg[b].orbit)];
+  let fIdx = 0, focusOn = false, endAt = 0, cur = null;
+  const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  const panel = () => {
+    const id = order[fIdx];
+    const dots = '<span class="dots">' + order.map((_, k) => '<i class="' + (k === fIdx ? 'on' : '') + '"></i>').join('') + '</span>';
+    let h;
+    if (id < 0) {
+      h = '<p class="code">CONTACT</p><p class="ttl">MUA</p><p class="typ">브랜드 경험 디자이너</p>'
+        + '<div class="row"><b>전화</b><span>010-0000-0000</span></div><div class="row"><b>이메일</b><span>hello@example.com</span></div>'
+        + '<div class="row"><b>인스타</b><span>@instagram</span></div><div class="row"><b>블로그</b><span>blog.example.com</span></div>';
+    } else {
+      const c = uni.cfg[id], soon = !c.img || c.soon;
+      h = '<p class="code">' + (soon ? 'COMING SOON' : 'PROJECT') + '</p><p class="ttl">' + c.title + '</p><p class="typ">' + c.name + ' · ' + c.type + '</p>'
+        + '<p class="dsc">' + (c.desc || '다음 이야기를 준비하고 있어요') + '</p>'
+        + (c.sub ? '<button class="go" type="button" id="mobGo">들어가기</button>' : '<button class="go" type="button" disabled>준비 중</button>');
+    }
+    mob.innerHTML = h + '<div class="nav">' + dots + '<span>← 밀어서 넘기기 →</span><button class="back" type="button" id="mobBack">처음으로</button></div>';
+    const g = $('mobGo'); if (g) g.onclick = () => openSub(uni.cfg[id]);
+    $('mobBack').onclick = () => { focusOn = false; mob.classList.remove('on'); setTimeout(() => { mob.style.display = 'none'; }, 500); uni.freeze = false; uni.setState({ hover: -1 }); intro.replay(); };
+  };
+  const go = (d) => { fIdx = (fIdx + d + order.length) % order.length; const id = order[fIdx]; uni.setState({ hover: id }); panel(); };
+  let sx = null, sy = null;
+  addEventListener('touchstart', (e) => { if (!focusOn) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (!focusOn || sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  let mlT = performance.now();
+  const mobLoop = () => {
+    requestAnimationFrame(mobLoop);
+    const nowT = performance.now(), mdt = Math.min(0.1, (nowT - mlT) / 1000); mlT = nowT;
+    if (!MQ.matches) { if (cur) { cur = null; fit(); } if (focusOn) { focusOn = false; mob.style.display = 'none'; uni.freeze = false; } return; }
+    const W = innerWidth, H = innerHeight, s0 = Math.min(W / 1440, H / 900), s1 = Math.max(W / 1440, H / 900);
+    const p = intro.p;
+    let S, Tx, Ty, oy = 0;
+    if (!focusOn) {
+      // 오프닝: 전체 → 회전하며 당겨서 꽉 채움 → 우주가 열릴 때 다시 전체
+      const k = sm((p - 0.12) / 0.2) * (1 - sm((p - 0.8) / 0.08));
+      S = s0 + (s1 - s0) * k; Tx = 720 + (732.9 - 720) * k; Ty = 450 + (464.7 - 450) * k;
+      if (p > 0.97) { if (!endAt) endAt = performance.now(); if (performance.now() - endAt > 1400) { focusOn = true; uni.freeze = true; fIdx = 0; uni.setState({ hover: -1 }); panel(); mob.style.display = 'block'; requestAnimationFrame(() => mob.classList.add('on')); } }
+      else endAt = 0;
+    } else {
+      // 초점: 위쪽 1/3 지점에 태양이나 행성
+      const id = order[fIdx];
+      const P = id < 0 ? { x: uni.cx, y: uni.cy } : uni.pos[id];
+      const r = id < 0 ? 62 : uni.cfg[id].R * (P.k || 1) * 1.35 * (uni.cfg[id].saturn ? 0.62 : 1);
+      S = Math.min(4.5, (W * 0.24) / r); Tx = P.x; Ty = P.y; oy = (0.3 - 0.5) * H;
+    }
+    if (!cur) cur = { S, Tx, Ty, oy };
+    const e = focusOn ? 1 - Math.exp(-mdt * 4) : 1;
+    cur.S += (S - cur.S) * e; cur.Tx += (Tx - cur.Tx) * e; cur.Ty += (Ty - cur.Ty) * e; cur.oy += (oy - cur.oy) * e;
+    stage.style.transform = 'translate(' + ((720 - cur.Tx) * cur.S) + 'px,' + ((450 - cur.Ty) * cur.S + cur.oy) + 'px) scale(' + cur.S + ')';
+    stage.style.webkitMaskImage = stage.style.maskImage = focusOn ? 'none' : 'linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%)';
+    $('uniUi').style.visibility = focusOn ? 'hidden' : '';
+    $('bReplay').style.visibility = focusOn ? 'hidden' : '';
+  };
+  requestAnimationFrame(mobLoop);
   $('portraitOk').onclick = () => { document.body.classList.add('portrait-ok'); };
   // 화면 위아래(또는 좌우) 빈 곳에서도 스크롤되게: 무대 밖 입력을 스크롤러로 넘김
   const wrapEl = $('wrap'), scl = () => (stage.getBoundingClientRect().height / 900) || 1;
