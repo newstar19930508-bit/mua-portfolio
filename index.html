@@ -347,7 +347,7 @@ class Universe extends DCLogic {
       ctx.restore();
     }
     ctx.restore();
-    this.flow(ctx, t);
+    // this.flow(ctx, t);  // 방사형 빛줄기 끔 (12/10)
     const vg = ctx.createRadialGradient(720, 450, 250, 720, 450, 900);
     vg.addColorStop(0, 'rgba(10,16,40,0)'); vg.addColorStop(1, 'rgba(6,10,26,0.55)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, 1440, 900);
