@@ -84,7 +84,7 @@ class Universe extends DCLogic {
     };
     this.cfg = [
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_teal.webp', soon: true, R: 13, orbit: 95, ph: 4.4, spinImg: 0.05 },
-      { title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'planet_bean3.webp', R: 48, orbit: 190, ph: 0.1 },
+      { title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'planet_bean_spin.webp', frames: 60, spinSec: 24, R: 48, orbit: 190, ph: 0.1 },
       { title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { type: 'video', src: 'hanok_craft.mp4' }, R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
       { title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { type: 'img', src: 'daecheong.jpg' }, R: 33, orbit: 380, ph: 0.85, sway: true },
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_cobalt.webp', soon: true, R: 22, orbit: 490, ph: 3.7, spinImg: -0.04 },
@@ -519,7 +519,8 @@ class Universe extends DCLogic {
   imgPlanet(ctx, pl, p, R, t, hv) {
     const c = pl.c, im = pl.im;
     if (!(im.complete && im.naturalWidth)) return;
-    const w = R * 2, h = w * im.naturalHeight / im.naturalWidth;
+    const nF = c.frames || 1, fH = im.naturalHeight / nF;
+    const w = R * 2, h = w * fH / im.naturalWidth;
     const bob = Math.sin(t * 0.6 + c.ph * 3) * 2;
     const x = p.x, y = p.y + bob;
     let lx = this.cx - x, ly = this.cy - y; const ln = Math.hypot(lx, ly) || 1; lx /= ln; ly /= ln;
@@ -536,7 +537,11 @@ class Universe extends DCLogic {
     if (c.spinImg) g.rotate(t * c.spinImg);
     if (c.sway) g.rotate(Math.sin(t * 0.45) * 0.07);
     if (c.logoRing) g.rotate(-0.12 + Math.sin(t * 0.3) * 0.04);
-    g.drawImage(im, -w / 2, -h / 2, w, h);
+    if (nF > 1) {
+      const fp = ((t / c.spinSec) % 1 + 1) % 1 * nF, k0 = Math.floor(fp) % nF, k1 = (k0 + 1) % nF, fr = fp - Math.floor(fp);
+      g.drawImage(im, 0, k0 * fH, im.naturalWidth, fH, -w / 2, -h / 2, w, h);
+      g.globalAlpha = fr; g.drawImage(im, 0, k1 * fH, im.naturalWidth, fH, -w / 2, -h / 2, w, h); g.globalAlpha = 1;
+    } else g.drawImage(im, -w / 2, -h / 2, w, h);
     if (c.sway) {
       g.save(); g.rotate(Math.sin(t * 0.45) * 0.07);
       g.globalCompositeOperation = 'source-atop';
