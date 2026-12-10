@@ -74,9 +74,9 @@ function domeGL(im) {
     const gl = cv.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false });
     if (!gl) return null;
     const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-    const fs = `precision highp float;uniform sampler2D tx;uniform vec2 res;uniform float yaw,pitch,fov,lonR,latR;
+    const fs = `precision highp float;uniform sampler2D tx;uniform vec2 res;uniform float yaw,pitch,roll,fov,lonR,latR;
 void main(){
-  vec2 q=(gl_FragCoord.xy/res-.5)*2.;q.x*=res.x/res.y;
+  vec2 q=(gl_FragCoord.xy/res-.5)*2.;q.x*=res.x/res.y;float cr=cos(roll),sr=sin(roll);q=vec2(q.x*cr-q.y*sr,q.x*sr+q.y*cr);
   float f=1./tan(fov*.5);vec3 d=normalize(vec3(q.x,q.y,f));
   float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp-d.z*sp,d.y*sp+d.z*cp);
   float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);
@@ -101,10 +101,28 @@ void main(){
     gl.viewport(0, 0, 1440, 900);
     return {
       cv,
+      yaw: 0, pitch: 0, roll: 0,
       draw(t, mx, my) {
-        gl.uniform1f(U('yaw'), (Math.sin(t * 0.035) * 3 + mx * 7) * D2R);
-        gl.uniform1f(U('pitch'), (Math.sin(t * 0.027) * 1.5 + my * 4) * D2R);
+        this.yaw = (Math.sin(t * 0.035) * 3 + mx * 7) * D2R;
+        this.pitch = (Math.sin(t * 0.027) * 1.5 + my * 4) * D2R;
+        this.roll = Math.sin(t * 0.021) * 7 * D2R;   // 하늘이 천천히 기울며 도는 정도
+        gl.uniform1f(U('yaw'), this.yaw); gl.uniform1f(U('pitch'), this.pitch); gl.uniform1f(U('roll'), this.roll);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      },
+      // 정지 상태 화면 위치(x0,y0)에 붙은 점이 지금 어디에 보이는지
+      project(x0, y0) {
+        const A = 1440 / 900, f = 1 / Math.tan(86 * D2R / 2);
+        let qx = (x0 / 1440 - 0.5) * 2 * A, qy = (0.5 - y0 / 900) * 2;
+        const n = Math.hypot(qx, qy, f); let wx = qx / n, wy = qy / n, wz = f / n;
+        const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+        let dx = wx * cy - wz * sy, dz = wx * sy + wz * cy, dy = wy;
+        const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+        const ey = dy * cp + dz * sp, ez = -dy * sp + dz * cp; dy = ey; dz = ez;
+        if (dz <= 0.05) return null;
+        let px = dx / dz * f, py = dy / dz * f;
+        const cr = Math.cos(-this.roll), sr = Math.sin(-this.roll);
+        const rx = px * cr - py * sr, ry = px * sr + py * cr;
+        return { x: (rx / A / 2 + 0.5) * 1440, y: (0.5 - ry / 2) * 900, rot: -this.roll };
       }
     };
   } catch (e) { console.warn('dome off', e); return null; }
@@ -395,10 +413,10 @@ class Universe extends DCLogic {
     for (const cl of this.clouds) {
       if (!(cl.im.complete && cl.im.naturalWidth)) continue;
       ctx.globalAlpha = cl.a * (0.7 + 0.3 * Math.sin(t * cl.br + cl.p));
-      const dp = 1 + cl.p * 0.35;
-      const dx = Math.sin(t * 0.045 + cl.p) * cl.dr - this.mx * 40 * dp, dy = Math.cos(t * 0.037 + cl.p * 1.7) * cl.dr * 0.6 - this.my * 26 * dp;
       const sc = cl.s * 0.84 * (1 + 0.06 * Math.sin(t * cl.br * 0.7 + cl.p * 2));
-      ctx.save(); ctx.translate(cl.x + dx, cl.y + dy); ctx.rotate(t * cl.rs + Math.sin(t * 0.03 + cl.p) * 0.05);
+      let px = cl.x - this.mx * 30, py = cl.y - this.my * 20, rot = 0;
+      if (this.dome) { const pr = this.dome.project(cl.x, cl.y); if (!pr) continue; px = pr.x; py = pr.y; rot = pr.rot; }
+      ctx.save(); ctx.translate(px, py); ctx.rotate(rot);
       ctx.drawImage(cl.im, -cl.im.naturalWidth * sc / 2, -cl.im.naturalHeight * sc / 2, cl.im.naturalWidth * sc, cl.im.naturalHeight * sc);
       ctx.restore();
     }
