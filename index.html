@@ -84,7 +84,7 @@ class Universe extends DCLogic {
     };
     this.cfg = [
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_teal.webp', soon: true, R: 13, orbit: 95, ph: 4.4, spinImg: 0.05 },
-      { title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'planet_bean_spin.webp', frames: 60, spinSec: 24, R: 48, orbit: 190, ph: 0.1 },
+      { title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'bean_body.webp', saturn: { strip: 'ring_strip.webp', loopW: 320, sec: 30 }, R: 48, orbit: 190, ph: 0.1 },
       { title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { type: 'video', src: 'hanok_craft.mp4' }, R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
       { title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { type: 'img', src: 'daecheong.jpg' }, R: 33, orbit: 380, ph: 0.85, sway: true },
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', img: 'planet_cobalt.webp', soon: true, R: 22, orbit: 490, ph: 3.7, spinImg: -0.04 },
@@ -516,11 +516,53 @@ class Universe extends DCLogic {
     if (pl.ring) this.ringPass(ctx, pl, p, t, R, true);
     if (c.moon) this.moon(ctx, p, R, t, true);
   }
+  saturnDraw(g, pl, im, R, t) {
+    const sp = pl.c.saturn, q = (2 * R) / 2040, D = 2;
+    if (!pl.strip) { pl.strip = new Image(); pl.strip.src = sp.strip; }
+    const st = pl.strip;
+    const Ro = 940 * q, Ri = 600 * q, k = 0.34, be = -20 * Math.PI / 180, cb = Math.cos(be), sb = Math.sin(be);
+    const wx = Ro * Math.sqrt(cb * cb + k * k * sb * sb), wy = Ro * Math.sqrt(sb * sb + k * k * cb * cb);
+    const W = Math.ceil(wx * 2 * D) + 2, H = Math.ceil(wy * 2 * D) + 2;
+    if (st.complete && st.naturalWidth && (!pl.rg || pl.rg.W !== W)) {
+      const sc = document.createElement('canvas'); sc.width = st.naturalWidth; sc.height = st.naturalHeight;
+      const sx = sc.getContext('2d'); sx.drawImage(st, 0, 0); const sd = sx.getImageData(0, 0, sc.width, sc.height).data;
+      const n = W * H, TH = new Float32Array(n), TT = new Float32Array(n), AL = new Float32Array(n), FR = new Uint8Array(n), SH = new Float32Array(n);
+      const band = (Ro - Ri), aa = 0.8 / (band * D * k);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x, px = (x + 0.5) / D - W / D / 2, py = (y + 0.5) / D - H / D / 2;
+        const u = px * cb + py * sb, v = (-px * sb + py * cb) / k, rho = Math.hypot(u, v), th = Math.atan2(v, u);
+        const tt = (rho - Ri) / band;
+        let al = Math.min(1, Math.max(0, Math.min(tt, 1 - tt) / aa + 0.5));
+        const gp = Math.min(1, Math.max(0, (Math.abs(tt - 0.32) - 0.02) / aa + 0.5)); al *= gp;
+        TH[i] = (th + Math.PI) / (2 * Math.PI); TT[i] = Math.min(0.999, Math.max(0, tt)); AL[i] = al; FR[i] = v > 0 ? 1 : 0;
+        SH[i] = (v > 0 ? 1 : 0.74) * Math.min(1.15, Math.max(0.75, 0.95 - px / (wx * 4) - py / (wy * 6)));
+      }
+      const mk = () => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); return { cv, x, img: x.createImageData(W, H) }; };
+      pl.rg = { W, H, TH, TT, AL, FR, SH, sd, sw: sc.width, sh: sc.height, back: mk(), front: mk() };
+    }
+    const rg = pl.rg;
+    if (rg) {
+      const LW = sp.loopW, REP = 2, ph = (t / sp.sec) % 1, bd = rg.back.img.data, fd = rg.front.img.data, sd = rg.sd;
+      for (let i = 0, n = rg.W * rg.H; i < n; i++) {
+        const o = i * 4, al = rg.AL[i];
+        if (al <= 0) { bd[o + 3] = 0; fd[o + 3] = 0; continue; }
+        let sxp = ((rg.TH[i] * REP + ph * REP) % 1) * LW; const sx0 = sxp | 0, f = sxp - sx0, sx1 = (sx0 + 1) % LW;
+        const sy = (rg.TT[i] * (rg.sh - 1)) | 0, r0 = (sy * rg.sw + sx0) * 4, r1 = (sy * rg.sw + sx1) * 4, shd = rg.SH[i];
+        const d = rg.FR[i] ? fd : bd, e = rg.FR[i] ? bd : fd;
+        d[o] = (sd[r0] * (1 - f) + sd[r1] * f) * shd; d[o + 1] = (sd[r0 + 1] * (1 - f) + sd[r1 + 1] * f) * shd; d[o + 2] = (sd[r0 + 2] * (1 - f) + sd[r1 + 2] * f) * shd; d[o + 3] = al * 255;
+        e[o + 3] = 0;
+      }
+      rg.back.x.putImageData(rg.back.img, 0, 0); rg.front.x.putImageData(rg.front.img, 0, 0);
+      g.drawImage(rg.back.cv, -rg.W / D / 2, -rg.H / D / 2, rg.W / D, rg.H / D);
+    }
+    g.drawImage(im, -398.6 * q, -395.4 * q, 800 * q, 781 * q);
+    if (rg) g.drawImage(rg.front.cv, -rg.W / D / 2, -rg.H / D / 2, rg.W / D, rg.H / D);
+  }
   imgPlanet(ctx, pl, p, R, t, hv) {
     const c = pl.c, im = pl.im;
     if (!(im.complete && im.naturalWidth)) return;
     const nF = c.frames || 1, fH = im.naturalHeight / nF;
-    const w = R * 2, h = w * fH / im.naturalWidth;
+    const w = R * 2, h = c.saturn ? w * 0.9 : w * fH / im.naturalWidth;
     const bob = Math.sin(t * 0.6 + c.ph * 3) * 2;
     const x = p.x, y = p.y + bob;
     let lx = this.cx - x, ly = this.cy - y; const ln = Math.hypot(lx, ly) || 1; lx /= ln; ly /= ln;
@@ -537,7 +579,8 @@ class Universe extends DCLogic {
     if (c.spinImg) g.rotate(t * c.spinImg);
     if (c.sway) g.rotate(Math.sin(t * 0.45) * 0.07);
     if (c.logoRing) g.rotate(-0.12 + Math.sin(t * 0.3) * 0.04);
-    if (nF > 1) {
+    if (c.saturn) { this.saturnDraw(g, pl, im, R, t); }
+    else if (nF > 1) {
       const fp = ((t / c.spinSec) % 1 + 1) % 1 * nF, k0 = Math.floor(fp) % nF, k1 = (k0 + 1) % nF, fr = fp - Math.floor(fp);
       g.drawImage(im, 0, k0 * fH, im.naturalWidth, fH, -w / 2, -h / 2, w, h);
       g.globalAlpha = fr; g.drawImage(im, 0, k1 * fH, im.naturalWidth, fH, -w / 2, -h / 2, w, h); g.globalAlpha = 1;
