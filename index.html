@@ -8,13 +8,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@500;600&display=swap">
 <style>
 html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1630 0%,#0A1026 60%,#060A1A 100%);overflow:hidden}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #stage{position:relative;width:1440px;height:900px;flex:none;overflow:hidden;background:#0E1630;font-family:'Noto Sans KR',sans-serif;color:#F2EEE8}
 .layer{position:absolute;left:0;top:0;width:1440px;height:900px}
 #scroller{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 #scroller::-webkit-scrollbar{display:none}
-.pill{position:absolute;min-height:44px;padding:0 20px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:#F2EEE8;cursor:pointer;display:flex;align-items:center;gap:8px}
+.pill{position:absolute;min-height:44px;padding:0 20px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:#F2EEE8;cursor:pointer;display:flex;align-items:center;gap:8px}
 .hide{display:none!important}
+@media (orientation:portrait) and (max-width:900px){#bHint{bottom:calc(96px + env(safe-area-inset-bottom))!important}}
 #rotate{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,#14204a 0%,#0A1026 70%);color:#F2EEE8;font-family:'Noto Sans KR',sans-serif;text-align:center;padding:24px}
 #rotate .ph{width:46px;height:78px;border:2px solid #C9A24A;border-radius:9px;position:relative;animation:rot 2.4s ease-in-out infinite}
 #rotate .ph:after{content:'';position:absolute;left:50%;bottom:6px;width:10px;height:2px;margin-left:-5px;background:#C9A24A;border-radius:2px}
@@ -89,7 +90,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
   <div id="sub" class="layer hide" style="z-index:20;background:#0E1630;opacity:0;transition:opacity .6s">
     <video id="subVid" muted loop playsinline preload="none" style="position:absolute;inset:0;width:1440px;height:900px;object-fit:cover"></video>
     <img id="subImg" alt="" style="position:absolute;inset:0;width:1440px;height:900px;object-fit:cover">
-    <button id="subBack" type="button" class="pill" style="left:48px;top:36px;border:1px solid rgba(242,238,232,.16);background:rgba(14,22,48,.42)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>우주로</button>
+    <button id="subBack" type="button" class="pill" style="left:48px;top:36px;border:1px solid rgba(242,238,232,.16);background:rgba(14,22,48,.42)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>돌아가기</button>
   </div>
   <button id="bSkip" type="button" class="pill" style="right:48px;top:36px;border:1px solid rgba(242,238,232,.16);background:rgba(14,22,48,.42)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7-7 7"/><path d="M13 5l7 7-7 7"/></svg>건너뛰기</button>
   <div id="bHint" style="position:absolute;left:0;right:0;bottom:56px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none">
@@ -1082,13 +1083,15 @@ class Intro extends DCLogic {
   const $ = (id) => document.getElementById(id);
   const stage = $('stage');
   const fit = () => {
-    const s = Math.min(innerWidth / 1440, innerHeight / 900); stage.style.transform = 'scale(' + s + ')';
+    const s = Math.max(innerWidth / 1440, innerHeight / 900); stage.style.transform = 'scale(' + s + ')';
     const wide = innerWidth / innerHeight > 1440 / 900 + 0.01, tall = innerWidth / innerHeight < 1440 / 900 - 0.01;
     const G = ' transparent 0, rgba(0,0,0,.18) 6%, rgba(0,0,0,.55) 14%, #000 26%, #000 74%, rgba(0,0,0,.55) 86%, rgba(0,0,0,.18) 94%, transparent 100%)';
-    const m = wide ? 'linear-gradient(to right,' + G : tall ? 'linear-gradient(to bottom,' + G : 'none';
+    const m = 'none';
     stage.style.webkitMaskImage = m; stage.style.maskImage = m;
   };
   addEventListener('resize', fit); fit();
+  { const h = $('bHint'); document.body.appendChild(h); h.style.position = 'fixed'; h.style.zIndex = '40'; h.style.bottom = 'calc(36px + env(safe-area-inset-bottom))'; }
+  ['bSkip', 'bAuto', 'bReplay'].forEach((id) => { const b = $(id); document.body.appendChild(b); b.style.position = 'fixed'; b.style.zIndex = '40'; b.style.right = '32px'; b.style[id === 'bSkip' ? 'top' : 'bottom'] = '28px'; });
 
   const uni = new Universe({ speed: 2, orbitLines: true });
   uni.setCanvas($('uniCanvas'));
@@ -1217,9 +1220,8 @@ class Intro extends DCLogic {
   const mobLoop = () => {
     requestAnimationFrame(mobLoop);
     const nowT = performance.now(), mdt = Math.min(0.1, (nowT - mlT) / 1000); mlT = nowT;
-    const btns = [['bSkip', 'top'], ['bAuto', 'bottom']];
-    if (MQ.matches && !mobBtns) { mobBtns = true; btns.forEach(([id, side]) => { const b = $(id); document.body.appendChild(b); b.style.position = 'fixed'; b.style.zIndex = '40'; b.style.right = '16px'; b.style[side] = 'calc(' + (side === 'top' ? 16 : 22) + 'px + env(safe-area-inset-' + side + '))'; }); }
-    if (!MQ.matches && mobBtns) { mobBtns = false; btns.forEach(([id, side]) => { const b = $(id); stage.appendChild(b); b.style.position = ''; b.style.zIndex = ''; b.style.right = '48px'; b.style[side] = '36px'; }); }
+    const btns = [['bSkip', 'top'], ['bAuto', 'bottom'], ['bReplay', 'bottom']];
+    if (mobBtns !== MQ.matches) { mobBtns = MQ.matches; btns.forEach(([id, side]) => { const b = $(id); b.style.right = mobBtns ? '16px' : '32px'; b.style[side] = mobBtns ? 'calc(' + (side === 'top' ? 16 : 22) + 'px + env(safe-area-inset-' + side + '))' : '28px'; }); }
     if (!MQ.matches) { if (cur) { cur = null; fit(); } if (focusOn) { focusOn = false; mob.style.display = 'none'; uni.freeze = false; } return; }
     const W = innerWidth, H = innerHeight, s0 = Math.min(W / 1440, H / 900), s1 = Math.max(W / 1440, H / 900);
     const p = intro.p;

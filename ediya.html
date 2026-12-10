@@ -172,9 +172,7 @@ const run = async () => {
   hideBox();
   // 월이 얼굴이 들여다봄
   face.classList.add('in'); await sleep(1300);
-  // 갸우뚱: 좌우로 까딱
-    for (const d of ['-7deg', '6deg', '-7deg', '0deg']) { head.style.rotate = d; await sleep(380); }
-  await sleep(250);
+  await sleep(700);
   head.src = 'ediya/w_head2.png'; await sleep(1200);
   head.style.rotate = ''; face.classList.remove('in'); await sleep(1000);
   await closeEyes();
