@@ -67,6 +67,49 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
   </button>
 </div></div>
 <script>
+// 배경을 반구(돔) 안쪽에 입힌 것처럼 보여 주는 WebGL 렌더러
+function domeGL(im) {
+  try {
+    const cv = document.createElement('canvas'); cv.width = 1440; cv.height = 900;
+    const gl = cv.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false });
+    if (!gl) return null;
+    const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs = `precision highp float;uniform sampler2D tx;uniform vec2 res;uniform float yaw,pitch,fov,lonR,latR;
+void main(){
+  vec2 q=(gl_FragCoord.xy/res-.5)*2.;q.x*=res.x/res.y;
+  float f=1./tan(fov*.5);vec3 d=normalize(vec3(q.x,q.y,f));
+  float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp-d.z*sp,d.y*sp+d.z*cp);
+  float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);
+  float lon=atan(d.x,d.z),lat=asin(clamp(d.y,-1.,1.));
+  vec2 uv=vec2(.5+lon/lonR,.5-lat/latR);
+  vec3 c=texture2D(tx,clamp(uv,0.,1.)).rgb;
+  float e=smoothstep(0.,.06,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
+  float shade=mix(.72,1.,pow(max(d.z,0.),1.5));
+  gl_FragColor=vec4(c*e*shade,1.);
+}`;
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+    const U = (n) => gl.getUniformLocation(pr, n);
+    const D2R = Math.PI / 180;
+    gl.uniform2f(U('res'), 1440, 900); gl.uniform1f(U('fov'), 72 * D2R); gl.uniform1f(U('lonR'), 150 * D2R); gl.uniform1f(U('latR'), 75 * D2R);
+    gl.viewport(0, 0, 1440, 900);
+    return {
+      cv,
+      draw(t, mx, my) {
+        gl.uniform1f(U('yaw'), (Math.sin(t * 0.035) * 3 + mx * 7) * D2R);
+        gl.uniform1f(U('pitch'), (Math.sin(t * 0.027) * 1.5 + my * 4) * D2R);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    };
+  } catch (e) { console.warn('dome off', e); return null; }
+}
+
 class DCLogic { constructor(props) { this.props = props || {}; this.state = {}; } setState(o) { Object.assign(this.state, o); if (this.onUpdate) this.onUpdate(); } }
 class Universe extends DCLogic {
   constructor(...args) {
@@ -331,9 +374,15 @@ class Universe extends DCLogic {
     if (!this.bgImg) { this.bgImg = new Image(); this.bgImg.src = 'bg.jpg'; }
     const im = this.bgImg;
     if (im.complete && im.naturalWidth) {
-      const IW = im.naturalWidth, IH = im.naturalHeight, sc = (1.08 + 0.025 * Math.sin(t * 0.045)) * Math.max(1440 / IW, 900 / IH);
-      const ox = 720 - IW * sc / 2 - this.mx * 22, oy = 450 - IH * sc / 2 - this.my * 15;
-      ctx.drawImage(im, ox, oy, IW * sc, IH * sc);
+      const dome = this.dome || (this.dome = domeGL(im));
+      if (dome) {
+        dome.draw(t, this.mx, this.my);
+        ctx.drawImage(dome.cv, 0, 0, 1440, 900);
+      } else {
+        const IW = im.naturalWidth, IH = im.naturalHeight, sc = (1.08 + 0.025 * Math.sin(t * 0.045)) * Math.max(1440 / IW, 900 / IH);
+        const ox = 720 - IW * sc / 2 - this.mx * 22, oy = 450 - IH * sc / 2 - this.my * 15;
+        ctx.drawImage(im, ox, oy, IW * sc, IH * sc);
+      }
       ctx.fillStyle = 'rgba(8,12,32,0.32)'; ctx.fillRect(0, 0, 1440, 900);
     }
     if (!this.clouds) this.clouds = [['neb_gold.webp', 130, 120, 0, 0.62], ['neb_teal.webp', 1330, 110, 2, 0.55], ['neb_mag.webp', 140, 830, 4, 0.6]].map(([src, x, y, p, a]) => { const im = new Image(); im.src = src; return { im, x, y, p, a }; });
