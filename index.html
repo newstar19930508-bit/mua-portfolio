@@ -1112,6 +1112,17 @@ class Intro extends DCLogic {
     const c = uni.cfg[h]; if (c.sub) openSub(c);
   });
   $('portraitOk').onclick = () => { document.body.classList.add('portrait-ok'); };
+  // 화면 위아래(또는 좌우) 빈 곳에서도 스크롤되게: 무대 밖 입력을 스크롤러로 넘김
+  const wrapEl = $('wrap'), scl = () => (stage.getBoundingClientRect().height / 900) || 1;
+  const outside = (el) => !sc.contains(el);
+  wrapEl.addEventListener('wheel', (e) => { if (!outside(e.target)) return; sc.scrollTop += e.deltaY / scl(); e.preventDefault(); }, { passive: false });
+  let ty = null;
+  wrapEl.addEventListener('touchstart', (e) => { ty = outside(e.target) ? e.touches[0].clientY : null; }, { passive: true });
+  wrapEl.addEventListener('touchmove', (e) => {
+    if (ty === null) return;
+    const y = e.touches[0].clientY; sc.scrollTop += (ty - y) / scl(); ty = y; e.preventDefault();
+  }, { passive: false });
+  wrapEl.addEventListener('touchend', () => { ty = null; });
   $('subBack').onclick = closeSub;
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sub.classList.contains('hide')) closeSub(); });
 })();
