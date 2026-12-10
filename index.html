@@ -15,9 +15,22 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
 #scroller::-webkit-scrollbar{display:none}
 .pill{position:absolute;min-height:44px;padding:0 20px;border-radius:999px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:#F2EEE8;cursor:pointer;display:flex;align-items:center;gap:8px}
 .hide{display:none!important}
+#rotate{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,#14204a 0%,#0A1026 70%);color:#F2EEE8;font-family:'Noto Sans KR',sans-serif;text-align:center;padding:24px}
+#rotate .ph{width:46px;height:78px;border:2px solid #C9A24A;border-radius:9px;position:relative;animation:rot 2.4s ease-in-out infinite}
+#rotate .ph:after{content:'';position:absolute;left:50%;bottom:6px;width:10px;height:2px;margin-left:-5px;background:#C9A24A;border-radius:2px}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rotate p{margin:0}
+#rotate button{margin-top:10px;background:none;border:1px solid rgba(242,238,232,.35);color:#B8C0D6;border-radius:999px;padding:10px 18px;font-size:12px;font-family:inherit}
+@media (orientation:portrait) and (max-width:900px){body:not(.portrait-ok) #rotate{display:flex}}
 </style>
 </head>
 <body>
+<div id="rotate" role="dialog" aria-label="화면 방향 안내">
+  <div class="ph" aria-hidden="true"></div>
+  <p style="font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600">화면을 가로로 돌려 주세요</p>
+  <p style="font-size:13px;color:#B8C0D6;line-height:1.6">가로 화면에서 우주가 더 크게 펼쳐져요.<br>돌려도 그대로라면 화면 회전 잠금을 꺼 주세요.</p>
+  <button type="button" id="portraitOk">세로로 그냥 볼게요</button>
+</div>
 <div id="wrap"><div id="stage">
   <canvas id="uniCanvas" class="layer" width="2880" height="1800" role="img" aria-label="가운데 빛나는 별을 중심으로 행성 여섯 개가 궤도를 도는 우주"></canvas>
   <div id="scroller" class="layer">
@@ -1046,7 +1059,7 @@ class Intro extends DCLogic {
     card.style.left = v.cardX + 'px'; card.style.top = v.cardY + 'px';
     $('cCode').textContent = v.cardCode; $('cTitle').textContent = v.cardTitle; $('cType').textContent = v.cardType;
     const hc = uni.state.hover >= 0 ? uni.cfg[uni.state.hover] : null;
-    $('cHint').textContent = hc && hc.sub ? '눌러서 들어가기' : '상세 페이지 준비 중';
+    $('cHint').textContent = hc && hc.sub ? (matchMedia('(hover: none)').matches ? '한 번 더 눌러서 들어가기' : '눌러서 들어가기') : '상세 페이지 준비 중';
     if (hc && hc.sub) $('scroller').style.cursor = 'pointer';
     $('scroller').style.cursor = v.cursor;
   };
@@ -1085,11 +1098,20 @@ class Intro extends DCLogic {
     sub.style.opacity = '0';
     setTimeout(() => { sub.classList.add('hide'); subVid.pause(); }, 600);
   };
+  let touchPrev = -2, lastType = 'mouse';
+  sc.addEventListener('pointerdown', (e) => {
+    lastType = e.pointerType;
+    if (e.pointerType === 'mouse' || intro.p <= 0.86) return;
+    touchPrev = uni.state.hover;
+    uni.onMove({ clientX: e.clientX, clientY: e.clientY, currentTarget: $('uniCanvas') });
+  });
   sc.addEventListener('click', () => {
     if (intro.p <= 0.86) return;
     const h = uni.state.hover; if (h < 0) return;
+    if (lastType !== 'mouse' && touchPrev !== h) return;  // 첫 탭은 카드만
     const c = uni.cfg[h]; if (c.sub) openSub(c);
   });
+  $('portraitOk').onclick = () => { document.body.classList.add('portrait-ok'); };
   $('subBack').onclick = closeSub;
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sub.classList.contains('hide')) closeSub(); });
 })();
