@@ -47,8 +47,13 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
       <p id="cCode" style="margin:0;font-size:11px;letter-spacing:.18em;color:#C9A24A"></p>
       <p id="cTitle" style="margin:0;font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600"></p>
       <p id="cType" style="margin:0;font-size:12px;color:#B8C0D6"></p>
-      <p style="margin:6px 0 0;font-size:12px;color:#C9A24A">상세 페이지 준비 중</p>
+      <p id="cHint" style="margin:6px 0 0;font-size:12px;color:#C9A24A">상세 페이지 준비 중</p>
     </div>
+  </div>
+  <div id="sub" class="layer hide" style="z-index:20;background:#0E1630;opacity:0;transition:opacity .6s">
+    <video id="subVid" muted loop playsinline preload="none" style="position:absolute;inset:0;width:1440px;height:900px;object-fit:cover"></video>
+    <img id="subImg" alt="" style="position:absolute;inset:0;width:1440px;height:900px;object-fit:cover">
+    <button id="subBack" type="button" class="pill" style="left:48px;top:36px;border:1px solid rgba(242,238,232,.5);background:rgba(14,22,48,.45)">← 우주로</button>
   </div>
   <button id="bSkip" type="button" class="pill" style="right:48px;top:36px;border:1px solid rgba(242,238,232,.4);background:rgba(14,22,48,.35)">건너뛰기</button>
   <div id="bHint" style="position:absolute;left:0;right:0;bottom:56px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none">
@@ -80,8 +85,8 @@ class Universe extends DCLogic {
     this.cfg = [
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 12, orbit: 95, ph: 4.4, tilt: 0.5, spin: 0.14, vort: 2, bands: 6, wave: 0.25, seed: 53, base: ['#1E5A4A', '#3E8A70', '#123A30'], atmo: '150,220,190', P: P.teal, ring: null },
       { title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'planet_bean.webp', R: 26, orbit: 190, ph: 0.1, logoRing: true },
-      { title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
-      { title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', R: 33, orbit: 380, ph: 0.85, sway: true },
+      { title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { type: 'video', src: 'hanok_craft.mp4' }, R: 25, orbit: 285, ph: 2.3, spinImg: 0.08 },
+      { title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { type: 'img', src: 'daecheong.jpg' }, R: 33, orbit: 380, ph: 0.85, sway: true },
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 22, orbit: 490, ph: 3.7, tilt: 0.32, spin: 0.12, vort: 6, bands: 0, wave: 0.45, seed: 11, base: ['#14506A', '#2E7A96', '#0E3448'], atmo: '143,200,232', P: P.cobalt, ring: null },
       { title: '준비 중', name: '다음 프로젝트 자리', type: '곧 채워질 행성', R: 20, orbit: 610, ph: 5.0, tilt: 0.35, spin: 0.22, vort: 3, bands: 0, wave: 0.35, seed: 67, base: ['#4C3884', '#7E64BC', '#30245C'], atmo: '190,170,230', P: P.violet, ring: null }
     ];
@@ -918,6 +923,9 @@ class Intro extends DCLogic {
     card.classList.toggle('hide', !v.hasHover);
     card.style.left = v.cardX + 'px'; card.style.top = v.cardY + 'px';
     $('cCode').textContent = v.cardCode; $('cTitle').textContent = v.cardTitle; $('cType').textContent = v.cardType;
+    const hc = uni.state.hover >= 0 ? uni.cfg[uni.state.hover] : null;
+    $('cHint').textContent = hc && hc.sub ? '눌러서 들어가기' : '상세 페이지 준비 중';
+    if (hc && hc.sub) $('scroller').style.cursor = 'pointer';
     $('scroller').style.cursor = v.cursor;
   };
   uni.componentDidMount();
@@ -944,6 +952,24 @@ class Intro extends DCLogic {
   const sc = $('scroller');
   sc.addEventListener('mousemove', (e) => { if (intro.p > 0.86) uni.onMove({ clientX: e.clientX, clientY: e.clientY, currentTarget: $('uniCanvas') }); });
   sc.addEventListener('mouseleave', () => uni.onLeave());
+  const sub = $('sub'), subVid = $('subVid'), subImg = $('subImg');
+  const openSub = (c) => {
+    subVid.classList.toggle('hide', c.sub.type !== 'video'); subImg.classList.toggle('hide', c.sub.type !== 'img');
+    if (c.sub.type === 'video') { subVid.src = c.sub.src; subVid.play().catch(() => {}); } else subImg.src = c.sub.src;
+    sub.classList.remove('hide'); requestAnimationFrame(() => { sub.style.opacity = '1'; });
+    uni.onLeave();
+  };
+  const closeSub = () => {
+    sub.style.opacity = '0';
+    setTimeout(() => { sub.classList.add('hide'); subVid.pause(); }, 600);
+  };
+  sc.addEventListener('click', () => {
+    if (intro.p <= 0.86) return;
+    const h = uni.state.hover; if (h < 0) return;
+    const c = uni.cfg[h]; if (c.sub) openSub(c);
+  });
+  $('subBack').onclick = closeSub;
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sub.classList.contains('hide')) closeSub(); });
 })();
 </script>
 </body>
