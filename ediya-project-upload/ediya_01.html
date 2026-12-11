@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>프로젝트 개요 · 이디야 리브랜딩 · MUA</title>
+<link rel="stylesheet" href="ediya/p/project.css">
+<style>
+.hero1{background:var(--cream);overflow:hidden}
+.hero1 .wrap{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;min-height:calc(100vh - var(--bar));min-height:calc(100svh - var(--bar))}
+.hero1 h1{font-size:clamp(40px,5.6vw,78px);margin:0 0 28px}
+.hero1 .pic{align-self:stretch;display:flex;align-items:flex-end;justify-content:center}
+.hero1 .pic img{max-height:calc(100vh - var(--bar) - 40px);width:auto;object-fit:contain;mix-blend-mode:multiply;animation:fall 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fall{from{opacity:0;transform:translateY(-40px)}}
+.meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:36px;font-size:14px;color:var(--sub)}
+.meta b{display:block;color:var(--navy);font-size:12px;letter-spacing:.16em}
+@media (max-width:860px){.hero1 .wrap{grid-template-columns:1fr;padding-top:48px}.hero1 .pic img{max-height:56vh}}
+.big{font-size:clamp(24px,3vw,38px);line-height:1.55;max-width:900px;margin:0}
+.big em{font-style:normal;color:var(--blue)}
+.map{background:#fff;border:1px solid var(--line);padding:clamp(16px,3vw,32px)}
+.map svg{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--navy);margin-top:56px}
+.stats div{padding:28px 20px 8px 0}
+.stats .n{font-family:'Black Han Sans',sans-serif;font-size:clamp(48px,6vw,84px);line-height:1;color:var(--navy)}
+.stats .n small{font-size:.38em;margin-left:4px}
+.stats p{margin:10px 0 0;font-size:15px;color:var(--sub)}
+@media (max-width:640px){.stats{grid-template-columns:1fr}}
+.quote{margin:64px 0 0;padding-left:24px;border-left:4px solid var(--blue);font-size:clamp(22px,2.6vw,32px);line-height:1.5}
+.quote cite{display:block;font-style:normal;font-size:14px;color:var(--sub);margin-top:10px}
+.story p:not(.eyebrow):not(.src):not(.say){font-size:clamp(20px,2.2vw,28px);line-height:1.7;margin:0 0 .4em;max-width:880px}
+.story .say{font-family:'Black Han Sans',sans-serif;font-size:clamp(34px,5vw,64px);color:var(--cream);line-height:1.3;margin:.5em 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(251,246,239,.2);margin-top:56px}
+.facts div{background:var(--navy);padding:28px 24px}
+.facts .n{font-family:'Black Han Sans',sans-serif;font-size:clamp(30px,3.4vw,44px);line-height:1.15}
+.facts p{margin:8px 0 0;font-size:14px;color:rgba(251,246,239,.7)}
+@media (max-width:760px){.facts{grid-template-columns:1fr}}
+.month{border:2px solid var(--navy);background:#fff;padding:28px 26px 30px;position:relative}
+.month .k{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--blue)}
+.month .h{font-size:clamp(26px,2.6vw,34px);margin:10px 0 8px}
+.month p{margin:0;color:var(--sub);font-size:15px}
+.flow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 40px;font-weight:800;font-size:15px}
+.flow span{padding:8px 16px;border:1px solid var(--navy)}
+.flow span.on{background:var(--navy);color:var(--paper)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="ediya.html#hub">EDIYA COFFEE</a>
+  <nav aria-label="프로젝트 페이지"><a href="ediya_01.html" aria-current="page"><i>01</i>프로젝트 개요</a><a href="ediya_02.html"><i>02</i>브랜드 디자인</a><a href="ediya_03.html"><i>03</i>브랜드 경험</a><a href="ediya_04.html"><i>04</i>25주년 캠페인</a></nav>
+  <a class="menu" href="ediya.html#hub">메인 메뉴로</a>
+</header>
+<main>
+
+<section class="hero1" style="padding:0">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">01 · Project Overview</p>
+      <h1 class="h">이디야의 커피는<br>무엇으로 기억될까.</h1>
+      <p class="lead">스물다섯 살이 된 이디야커피의 리브랜딩. 리서치로 문제를 좁히고, 이디야가 이미 가진 근거에서 답을 찾았습니다.</p>
+      <div class="meta"><span><b>역할</b>리서치 · 브랜드 전략 · BX · 웹 UI</span><span><b>도구</b>Figma · AI 이미지 · 코드</span><span><b>형태</b>개인 학습 프로젝트</span></div>
+    </div>
+    <div class="pic"><img src="ediya/p/grind.jpg" alt="원두 두 알이 부서지며 가루로 흩어지는 장면" width="900" height="1125"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow rv">Problem</p>
+    <p class="big rv">가성비는 저가 커피가, 맛은 고급 커피가 가져간 자리.<br><em>그 사이에서 이디야는 선택받을 이유를 잃어 가고 있었습니다.</em></p>
+    <div class="grid2" style="margin-top:64px">
+      <div class="map rv"><svg viewBox="0 0 640 440" role="img" aria-label="가격과 맛으로 본 커피 시장 지도">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2B4AC8"/></marker></defs>
+<rect x="60" y="20" width="560" height="360" fill="#FBF6EF"/>
+<rect x="60" y="20" width="280" height="180" fill="#2B4AC8" opacity=".08"/>
+<line x1="60" y1="380" x2="620" y2="380" stroke="#1B2A5E" stroke-width="2"/>
+<line x1="60" y1="20" x2="60" y2="380" stroke="#1B2A5E" stroke-width="2"/>
+<line x1="340" y1="20" x2="340" y2="380" stroke="#1B2A5E" stroke-opacity=".15" stroke-dasharray="4 6"/>
+<line x1="60" y1="200" x2="620" y2="200" stroke="#1B2A5E" stroke-opacity=".15" stroke-dasharray="4 6"/>
+<text x="620" y="410" text-anchor="end" font-size="15" font-weight="700" fill="#1B2A5E">가격 높음 →</text>
+<text x="66" y="410" font-size="15" font-weight="700" fill="#1B2A5E">가격 낮음</text>
+<text x="40" y="30" text-anchor="end" font-size="15" font-weight="700" fill="#1B2A5E" transform="rotate(-90 40 30)">맛 · 경험 →</text>
+<circle cx="170" cy="300" r="46" fill="#1B2A5E" opacity=".12"/><text x="170" y="305" text-anchor="middle" font-size="16" font-weight="700" fill="#1B2A5E">저가 커피</text>
+<circle cx="510" cy="90" r="50" fill="#1B2A5E" opacity=".12"/><text x="510" y="95" text-anchor="middle" font-size="16" font-weight="700" fill="#1B2A5E">프리미엄 커피</text>
+<circle cx="340" cy="200" r="38" fill="none" stroke="#1B2A5E" stroke-width="2" stroke-dasharray="5 5"/><text x="340" y="196" text-anchor="middle" font-size="16" font-weight="800" fill="#1B2A5E">이디야</text><text x="340" y="216" text-anchor="middle" font-size="12" fill="#55607f">어중간한 자리</text>
+<path d="M312 176 C 280 140 250 120 214 104" fill="none" stroke="#2B4AC8" stroke-width="3" marker-end="url(#ar)"/>
+<circle cx="190" cy="92" r="40" fill="#2B4AC8"/><text x="190" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#FBF6EF">고급 원두,</text><text x="190" y="106" text-anchor="middle" font-size="14" font-weight="800" fill="#FBF6EF">착한 가격</text>
+</svg></div>
+      <div class="rv">
+        <h3 class="h">어중간한 가운데</h3>
+        <p style="color:var(--sub)">값으로는 더 싼 곳에, 맛과 공간으로는 더 비싼 곳에 밀렸습니다. 이디야가 서 있던 가운데 자리는 이제 '특별한 이유가 없는 자리'가 되어 있었습니다. 이디야가 옮겨 가야 할 곳은 지도의 왼쪽 위, 좋은 원두를 부담 없는 값에 마시는 자리라고 판단했습니다.</p>
+      </div>
+    </div>
+    <div class="stats rv">
+      <div><div class="n">42<small>명</small></div><p>설문 유효 응답</p></div>
+      <div><div class="n">3<small>명</small></div><p>인터뷰 (본 인터뷰 2명 · 참고 1명)</p></div>
+      <div><div class="n">30<small>개+</small></div><p>고객 목소리(VOC) 수집</p></div>
+    </div>
+    <blockquote class="quote rv">“일부러 찾아갈 이유가 없다.”<cite>본 인터뷰 두 분이 모두 한 말</cite></blockquote>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap story">
+    <p class="eyebrow rv">Strategy</p>
+    <p class="rv">그래도 이디야는 줄곧 말해 왔습니다.</p>
+    <p class="say rv">“좋은 원두를,<br>부담 없는 값에.”</p>
+    <p class="rv">그 말을 증명할 근거도 이미 준비돼 있었습니다.<br>바로 <b>드림팩토리</b>입니다.</p>
+    <div class="facts rv">
+      <div><div class="n">평택</div><p>이디야가 직접 운영하는 로스팅 공장</p></div>
+      <div><div class="n">약 4천 평</div><p>공장 연면적</p></div>
+      <div><div class="n">연 6,000톤</div><p>최대 원두 생산량</p></div>
+    </div>
+    <p class="src rv">드림팩토리 수치: 2020년 언론 보도 기준</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow rv">Solution</p>
+    <h2 class="h rv">매달 새 한 잔으로 찾아가는<br>‘월간 이디야’</h2>
+    <p class="lead rv" style="margin-bottom:48px">찾아갈 이유가 없다면, 이유를 매달 새로 만들기로 했습니다. 드림팩토리 원두로 이번 달의 한 잔을 정하고, 계절마다 메뉴를 바꿉니다.</p>
+    <div class="flow rv"><span>문제 · 선택받을 이유가 없다</span>→<span>근거 · 드림팩토리</span>→<span class="on">전략 · 고급 원두, 착한 가격</span></div>
+    <div class="grid3">
+      <div class="month rv"><div class="k">MONTHLY COFFEE</div><div class="h">월간 커피</div><p>이번 달의 원두로 내린 한 잔</p></div>
+      <div class="month rv"><div class="k">MONTHLY TEA</div><div class="h">월간 티</div><p>커피를 쉬어 가는 날을 위한 이번 달의 차</p></div>
+      <div class="month rv"><div class="k">SEASON</div><div class="h">시즌 음료</div><p>계절이 바뀔 때마다 돌아오는 한정 메뉴</p></div>
+    </div>
+  </div>
+</section>
+
+<a class="next" href="ediya_02.html"><span><small>NEXT 02</small><span class="h">다음: 브랜드 디자인</span></span><span class="arr">→</span></a>
+</main>
+<footer>EDIYA COFFEE 25주년 리브랜딩 · 개인 학습 프로젝트 (오즈코딩스쿨 BX3) · 실제 이디야커피와 무관합니다</footer>
+<script>
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

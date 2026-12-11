@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이디야 리브랜딩 · MUA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Galmuri11','Galmuri9',monospace;color:#F7F2E8;-webkit-user-select:none;user-select:none}
+#view{position:fixed;inset:0;overflow:hidden;background:#000}
+#world{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0}
+#world img,.spr{image-rendering:pixelated}
+.bg{position:absolute;inset:0;width:1672px;height:941px;opacity:0;transition:opacity .5s}
+.bg.on{opacity:1}
+#sign{position:absolute;left:704px;top:274px;width:262px;height:54px;display:none;align-items:center;justify-content:center;font-family:'Galmuri11',monospace;font-weight:700;font-size:30px;letter-spacing:4px;color:#F4E6C2;text-shadow:2px 2px 0 #0d1530}
+#wol{position:absolute;width:480px;height:544px;left:0;top:0;transform-origin:50% 100%;display:none}
+#face{position:fixed;left:0;top:0;width:min(max(74vh,46vw),108vw);aspect-ratio:1;image-rendering:auto;transform:translate(-75%,105vh) rotate(-25deg);transition:transform 1.1s cubic-bezier(.25,.9,.3,1);transform-origin:35% 100%;pointer-events:none}
+#face img{position:absolute;inset:0;width:100%;height:100%}
+#head{transform-origin:47.4% 81%;transition:rotate .4s cubic-bezier(.4,0,.3,1)}
+#face.in{transform:translate(-4%,calc(100vh - 95%)) rotate(0deg)}
+#lids{position:fixed;inset:0;background:#000;pointer-events:none}
+#box{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:80vw;height:34vh;box-sizing:border-box;padding:clamp(20px,3.4vh,44px) clamp(22px,2.6vw,56px) calc(clamp(20px,3vh,40px) + env(safe-area-inset-bottom));background:rgba(16,20,44,.93);border:4px solid #F7F2E8;border-bottom:none;box-shadow:0 0 0 4px #16204a;font-size:clamp(17px,2.1vw,38px);line-height:1.6;display:none}
+@media (max-aspect-ratio:1/1){#box{width:100vw;height:26vh;border-left:none;border-right:none}}
+#name{position:absolute;left:clamp(14px,1.6vw,32px);top:calc(-1 * clamp(24px,2.2vw,44px));padding:4px 14px;background:#C9A24A;color:#16204a;border:3px solid #F7F2E8;font-size:clamp(14px,1.1vw,22px);font-weight:700;display:none}
+#more{position:absolute;right:clamp(16px,2vw,40px);bottom:calc(clamp(12px,2vh,28px) + env(safe-area-inset-bottom));font-size:clamp(14px,1.4vw,26px);animation:blink 1s steps(1) infinite;display:none}
+@keyframes blink{50%{opacity:0}}
+#choices{position:fixed;right:10vw;bottom:calc(34vh + 20px);background:rgba(16,20,44,.94);border:4px solid #F7F2E8;box-shadow:0 0 0 4px #16204a;padding:clamp(10px,1.2vh,18px) clamp(18px,1.6vw,30px);display:none;font-size:clamp(16px,1.9vw,34px)}
+@media (max-aspect-ratio:1/1){#choices{right:4vw;bottom:calc(26vh + 18px)}}
+#choices button{display:block;width:100%;text-align:left;background:none;border:none;color:#F7F2E8;font:inherit;padding:.45em .3em .45em 1.6em;position:relative;cursor:pointer}
+#choices button.sel::before{content:'▶';position:absolute;left:2px;color:#C9A24A}
+#skip{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:20;background:rgba(16,20,44,.6);border:2px solid rgba(247,242,232,.6);color:#F7F2E8;font:inherit;font-size:clamp(13px,.9vw,18px);padding:10px 14px;cursor:pointer}
+a.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-index:20;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,238,232,.5);background:rgba(14,22,48,.45);color:#F2EEE8}
+#flash{position:fixed;inset:0;background:#FFE7A8;opacity:0;pointer-events:none;transition:opacity 1s}
+#end{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F6EEE3;color:#2B2A2E;text-align:center;padding:24px}
+#end h1{margin:0;font-size:clamp(26px,5vw,44px)}
+#end p{margin:0;font-size:14px;color:#5E9C8E}
+#end button{margin-top:18px;font:inherit;font-size:14px;background:#2B2A2E;color:#F6EEE3;border:none;padding:12px 20px;cursor:pointer}
+/* 허브: 월이 카페 */
+#hub{position:fixed;inset:0;display:none;background:#F4E3C8;overflow:hidden;z-index:30;color:#1B2A5E}
+#hubWorld{position:absolute;left:50%;top:50%;width:1536px;height:1024px;transform-origin:50% 50%}
+#hubWorld img{position:absolute;image-rendering:pixelated}
+#hubBg{left:0;top:0;width:1536px;height:1024px}
+#hubCounter{left:0;top:704px;width:1536px;height:320px}
+#hubWol{left:558px;top:341px;width:420px;height:384px;transform-origin:50% 100%;animation:wolIdle 2.4s steps(2) infinite}
+@keyframes wolIdle{50%{transform:translateY(-6px)}}
+.px{background:#FFF8EC;box-shadow:0 -4px 0 0 #1B2A5E,0 4px 0 0 #1B2A5E,-4px 0 0 0 #1B2A5E,4px 0 0 0 #1B2A5E,0 0 0 4px #1B2A5E inset;}
+#hubTitle{position:absolute;left:clamp(16px,2.4vw,40px);top:calc(clamp(16px,2.6vh,30px) + env(safe-area-inset-top));padding:clamp(10px,1.3vh,16px) clamp(16px,1.8vw,30px);font-family:'Galmuri11',monospace;font-weight:700;font-size:clamp(17px,1.6vw,28px);letter-spacing:.12em;display:flex;align-items:baseline;gap:.8em}
+#hubTitle small{font-size:.5em;letter-spacing:.04em;color:#2B4AC8;font-weight:700}
+#hubTalk{position:absolute;left:clamp(16px,2.4vw,40px);bottom:calc(clamp(16px,3vh,32px) + env(safe-area-inset-bottom));width:min(58vw,880px);min-height:clamp(110px,17vh,170px);box-sizing:border-box;padding:clamp(26px,3.4vh,40px) clamp(20px,2.4vw,40px) clamp(18px,2.4vh,28px);font-size:clamp(16px,1.7vw,30px);line-height:1.55}
+#hubName{position:absolute;left:clamp(16px,1.8vw,30px);top:-24px;background:#2B4AC8;color:#FFF8EC;padding:4px 16px;font-weight:700;font-size:clamp(14px,1.1vw,20px);box-shadow:0 -3px 0 0 #1B2A5E,0 3px 0 0 #1B2A5E,-3px 0 0 0 #1B2A5E,3px 0 0 0 #1B2A5E}
+#hubLine{display:block;min-height:3.1em}
+#hubBack{position:absolute;right:clamp(14px,1.6vw,26px);bottom:clamp(12px,1.6vh,20px);font:inherit;font-size:clamp(13px,1vw,18px);font-weight:700;color:#1B2A5E;background:#F2E4D5;border:none;padding:8px 16px;cursor:pointer;box-shadow:0 -3px 0 0 #1B2A5E,0 3px 0 0 #1B2A5E,-3px 0 0 0 #1B2A5E,3px 0 0 0 #1B2A5E;text-decoration:none}
+#hubBack:hover,#hubBack:focus-visible{background:#2B4AC8;color:#FFF8EC;outline:none}
+#hubMenu{position:absolute;right:clamp(16px,2.4vw,40px);bottom:calc(clamp(16px,3vh,32px) + env(safe-area-inset-bottom));width:min(32vw,470px);box-sizing:border-box;padding:clamp(30px,3.6vh,40px) clamp(10px,1vw,16px) clamp(10px,1.2vh,16px)}
+#hubMenu .q{position:absolute;left:clamp(16px,1.8vw,30px);top:-24px;background:#1B2A5E;color:#FFF8EC;padding:4px 16px;font-weight:700;font-size:clamp(13px,1vw,18px);letter-spacing:.12em}
+#hubMenu a{display:flex;align-items:center;gap:clamp(10px,1vw,16px);padding:clamp(8px,1.1vh,14px) clamp(10px,1vw,16px) clamp(8px,1.1vh,14px) clamp(30px,2.4vw,40px);color:#1B2A5E;text-decoration:none;position:relative}
+#hubMenu a b{font-size:clamp(15px,1.35vw,24px);display:block}
+#hubMenu a span{font-size:clamp(11px,.8vw,14px);color:#5a6488;display:block;margin-top:2px}
+#hubMenu a i{font-style:normal;font-weight:700;color:#2B4AC8;font-size:clamp(12px,.9vw,16px);min-width:1.6em}
+#hubMenu a.sel{background:#F2E4D5}
+#hubMenu a.sel::before{content:'▶';position:absolute;left:clamp(10px,.9vw,14px);color:#2B4AC8;animation:blink 1s steps(1) infinite}
+@media (max-aspect-ratio:1/1){
+  #hubTitle{left:12px;right:12px;justify-content:center}
+  #hubTalk{left:12px;right:12px;width:auto;bottom:auto;top:calc(104px + env(safe-area-inset-top));min-height:0;padding-bottom:14px}
+  #hubLine{min-height:0}
+  #hubBack{position:static;display:table;margin:10px 0 0 auto}
+  #hubMenu{left:12px;right:12px;width:auto}
+}
+</style>
+</head>
+<body>
+<div id="view">
+  <div id="world">
+    <img class="bg" id="bgSky" src="ediya/sky.png" alt="">
+    <img class="bg" id="bgCafe" src="ediya/cafe.png" alt="">
+    <img class="bg" id="bgOpen" src="ediya/cafe_open.png" alt="">
+    <div id="sign">EDIYA</div>
+    <img id="wol" class="spr" src="ediya/w_sit.png" alt="">
+  </div>
+</div>
+<div id="face"><img src="ediya/w_body.png" alt=""><img id="head" src="ediya/w_head1.png" alt=""></div>
+<div id="lids"></div>
+<div id="flash"></div>
+<div id="box" role="status" aria-live="polite"><div id="name">월이</div><span id="txt"></span><span id="more">▼</span></div>
+<div id="choices"></div>
+<div id="end">
+  <p>EDIYA COFFEE · 25주년 리브랜딩</p>
+  <h1>톡, 이디야가 깨어났다.</h1>
+  <p style="color:#8A8A8A">프로젝트 페이지 준비 중이에요</p>
+  <button type="button" id="again">다시 보기</button>
+</div>
+<div id="hub" aria-label="이디야 프로젝트 메뉴">
+  <div id="hubWorld">
+    <img id="hubBg" src="ediya/hub_bg.png" alt="">
+    <img id="hubWol" src="ediya/hub_wol.png" alt="카운터 뒤에서 손님을 반기는 월이">
+    <img id="hubCounter" src="ediya/hub_counter.png" alt="">
+  </div>
+  <div id="hubTitle" class="px">EDIYA COFFEE <small>25주년 리브랜딩</small></div>
+  <div id="hubTalk" class="px"><div id="hubName">월이</div><span id="hubLine"></span><a id="hubBack" href="index.html">돌아가기</a></div>
+  <nav id="hubMenu" class="px" aria-label="프로젝트 메뉴">
+    <div class="q">PROJECT MENU</div>
+    <a href="ediya_01.html" data-line="왜 다시 만들어야 했는지, 거기서부터 시작해요."><i>01</i><div><b>프로젝트 개요</b><span>문제와 전략</span></div></a>
+    <a href="ediya_02.html" data-line="파란색은 지키고, 나머지는 새로 블렌딩했어요."><i>02</i><div><b>브랜드 디자인</b><span>컬러 · 서체 · 카피 · 월이</span></div></a>
+    <a href="ediya_03.html" data-line="보기만 하는 홈페이지 말고, 들르는 홈페이지예요."><i>03</i><div><b>브랜드 경험</b><span>랜딩 · 모바일 · 프로토타입</span></div></a>
+    <a href="ediya_04.html" data-line="스물다섯 해의 안부를 전하러 가요."><i>04</i><div><b>25주년 캠페인</b><span>포스터 · 계절 시리즈</span></div></a>
+  </nav>
+</div>
+<a class="back" href="index.html" id="back" aria-label="우주로 돌아가기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<button type="button" id="skip">▶▶ 건너뛰기</button>
+<script>
+document.getElementById('back').addEventListener('click', (e) => { if (document.referrer.indexOf(location.host) >= 0 && history.length > 1) { e.preventDefault(); history.back(); } });
+const $ = (id) => document.getElementById(id);
+const head = $('head'), world = $('world'), wol = $('wol'), face = $('face'), lids = $('lids'), box = $('box'), txt = $('txt'), more = $('more'), nameTag = $('name'), choices = $('choices');
+const W = 1672, H = 941;
+let skipping = false, runId = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, skipping ? 0 : ms));
+// 미리 불러오기
+['w_body','w_head1','w_head2','w_sit','w_bark','w_angry','w_walk1','w_walk2'].forEach((n) => { const i = new Image(); i.src = 'ediya/' + n + '.png'; });
+
+// 카메라: 세계(1672×941)를 화면에 꽉 차게 + 확대
+const cam = { s: 1, fx: 836, fy: 470 };
+const fit = () => {
+  const vw = innerWidth, vh = innerHeight, base = Math.max(vw / W, vh / H), s = base * cam.s;
+  const tx = vw / 2 - cam.fx * s, ty = vh / 2 - cam.fy * s;
+  const minx = vw - W * s, miny = vh - H * s;
+  world.style.transform = 'translate(' + Math.min(0, Math.max(minx, tx)) + 'px,' + Math.min(0, Math.max(miny, ty)) + 'px) scale(' + s + ')';
+};
+addEventListener('resize', fit);
+const tween = (dur, fn, ease = (t) => t * t * (3 - 2 * t)) => new Promise((res) => {
+  if (skipping) { fn(1); return res(); }
+  const t0 = performance.now();
+  const step = (now) => { const k = Math.min(1, (now - t0) / dur); fn(ease(k)); if (k < 1 && !skipping) requestAnimationFrame(step); else { fn(1); res(); } };
+  requestAnimationFrame(step);
+});
+
+// 눈꺼풀: 가운데 타원이 열리고 닫힘 (0=감음, 1=뜸)
+const setLids = (o, blur) => {
+  const h = o * 130, w = 60 + o * 90;
+  const m = o >= 0.999 ? 'none' : 'radial-gradient(ellipse ' + w + '% ' + h + '% at 50% 50%, transparent 70%, #000 100%)';
+  lids.style.webkitMaskImage = lids.style.maskImage = m;
+  lids.style.opacity = o >= 0.999 ? '0' : '1';
+  if (o <= 0.001) { lids.style.webkitMaskImage = lids.style.maskImage = 'none'; lids.style.opacity = '1'; }
+  world.style.filter = blur ? 'blur(' + blur + 'px)' : '';
+};
+const openEyes = async () => {
+  await tween(700, (k) => setLids(k * 0.35, 8));
+  await tween(350, (k) => setLids(0.35 - k * 0.3, 8));
+  await tween(1100, (k) => setLids(0.05 + k * 0.95, 8 * (1 - k)));
+};
+const closeEyes = () => tween(700, (k) => setLids(1 - k, 4 * k));
+
+// 대화창
+let advance = null;
+const say = (t, who) => new Promise((res) => {
+  box.style.display = 'block'; nameTag.style.display = who ? 'block' : 'none'; if (who) nameTag.textContent = who;
+  txt.textContent = ''; more.style.display = 'none';
+  if (skipping) return res();
+  let i = 0, done = false, timer;
+  const finish = () => { done = true; clearInterval(timer); txt.textContent = t; more.style.display = 'inline'; auto = setTimeout(go, 2600); };
+  const go = () => { clearTimeout(auto); advance = null; res(); };
+  let auto;
+  timer = setInterval(() => { i++; txt.textContent = t.slice(0, i); if (i >= t.length) finish(); }, 55);
+  advance = () => { if (!done) finish(); else go(); };
+});
+const hideBox = () => { box.style.display = 'none'; };
+addEventListener('pointerdown', (e) => { if (e.target.closest('#choices,#skip,.back,#end')) return; if (advance) advance(); });
+addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && advance && choices.style.display !== 'block') { e.preventDefault(); advance(); } });
+
+// 선택지
+const choose = (opts) => new Promise((res) => {
+  if (skipping) return res(0);
+  choices.innerHTML = ''; let sel = 0;
+  const btns = opts.map((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.onclick = () => pick(i); b.onmouseenter = () => mark(i); choices.appendChild(b); return b; });
+  const mark = (i) => { sel = i; btns.forEach((b, k) => b.classList.toggle('sel', k === i)); };
+  const key = (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark((sel + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length); } if (e.key === 'Enter') { e.preventDefault(); pick(sel); } };
+  const pick = (i) => { removeEventListener('keydown', key); choices.style.display = 'none'; res(i); };
+  addEventListener('keydown', key); mark(0); choices.style.display = 'block';
+});
+
+// 월이 (발 위치 x,y와 크기 s, 세계 좌표)
+const W0 = { x: 836, y: 790, s: 0.5 };
+const placeWol = (x, y, s, flip) => { wol.style.transform = 'translate(' + (x - 240) + 'px,' + (y - 544) + 'px) scale(' + s + ')' + (flip ? ' scaleX(-1)' : ''); wol.style.imageRendering = s < 0.3 ? 'auto' : ''; };
+const sprite = (n) => { wol.src = 'ediya/w_' + n + '.png'; };
+const bark = async (n = 3, base = 'sit') => {
+  for (let i = 0; i < n; i++) { sprite('bark'); placeWol(W0.x, W0.y - 14, W0.s); await sleep(200); sprite(base); placeWol(W0.x, W0.y, W0.s); await sleep(220); }
+};
+const walkTo = async (to, dur) => {
+  let k = 0, alt = 0; const from = { ...cur };
+  const tick = setInterval(() => { alt ^= 1; sprite(alt ? 'walk1' : 'walk2'); }, 170);
+  await tween(dur, (t) => { k = t; cur.x = from.x + (to.x - from.x) * t; cur.y = from.y + (to.y - from.y) * t; cur.s = from.s + (to.s - from.s) * t; placeWol(cur.x, cur.y + (Math.sin(t * 40) * 4), cur.s); }, (t) => t);
+  clearInterval(tick);
+};
+let cur = { ...W0 };
+const show = (id) => ['bgSky', 'bgCafe', 'bgOpen'].forEach((b) => $(b).classList.toggle('on', b === id));
+
+// 허브 (문 안쪽 월이 카페)
+const HUB_LINE = '스물다섯 살 이디야의 새 가족, 월이예요!';
+let hubTimer = null;
+const typeHub = (t) => {
+  clearInterval(hubTimer); const el = $('hubLine'); let i = 0; el.textContent = '';
+  hubTimer = setInterval(() => { i++; el.textContent = t.slice(0, i); if (i >= t.length) clearInterval(hubTimer); }, 40);
+};
+const fitHub = () => { const s = Math.max(innerWidth / 1536, innerHeight / 1024); $('hubWorld').style.transform = 'translate(-50%,-50%) scale(' + s + ')'; };
+addEventListener('resize', fitHub);
+const hubLinks = [...document.querySelectorAll('#hubMenu a')];
+let hubSel = 0;
+const markHub = (i, speak) => {
+  hubSel = i; hubLinks.forEach((a, k) => a.classList.toggle('sel', k === i));
+  if (speak) typeHub(hubLinks[i].dataset.line);
+};
+hubLinks.forEach((a, i) => {
+  a.addEventListener('mouseenter', () => markHub(i, true));
+  a.addEventListener('focus', () => markHub(i, true));
+});
+$('hubMenu').addEventListener('mouseleave', () => typeHub(HUB_LINE));
+addEventListener('keydown', (e) => {
+  if ($('hub').style.display !== 'block') return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); markHub((hubSel + (e.key === 'ArrowDown' ? 1 : -1) + 4) % 4, true); hubLinks[hubSel].focus(); }
+});
+const openHub = () => {
+  $('hub').style.display = 'block'; $('skip').style.display = 'none'; $('back').style.display = 'none';
+  fitHub(); markHub(0, false); typeHub(HUB_LINE);
+};
+const toProject = async () => {
+  hideBox(); choices.style.display = 'none';
+  $('flash').style.opacity = '1'; await sleep(1000);
+  openHub();
+  await sleep(50); $('flash').style.opacity = '0';
+};
+const walkIn = async () => {   // 1인칭으로 매장까지 걸어가기
+  await tween(2600, (k) => { cam.s = 1 + k * 1.6; cam.fx = 836; cam.fy = 470 + k * 10 + Math.sin(k * 30) * 3 * (1 - k); fit(); }, (t) => t * t * (3 - 2 * t));
+  show('bgOpen'); $('sign').style.display = 'flex';
+  if (wol.style.display !== 'none') tween(500, (k) => { wol.style.opacity = String(1 - k); });
+  await sleep(500);
+  await tween(900, (k) => { cam.s = 2.6 + k * 1.4; fit(); });
+};
+
+const run = async () => {
+  const me = ++runId; skipping = false;
+  $('end').style.display = 'none'; $('skip').style.display = ''; $('flash').style.opacity = '0';
+  cam.s = 1; cam.fx = 836; cam.fy = 470; fit();
+  show('bgSky'); wol.style.display = 'none'; wol.style.opacity = '1'; $('sign').style.display = 'none'; face.className = ''; head.src = 'ediya/w_head1.png'; head.style.rotate = '';
+  setLids(0, 8); hideBox();
+  await sleep(700);
+  await openEyes();
+  await say('으윽... 여긴 어디지...');
+  hideBox();
+  // 월이 얼굴이 들여다봄
+  face.classList.add('in'); await sleep(1300);
+  await sleep(700);
+  head.src = 'ediya/w_head2.png'; await sleep(1200);
+  head.style.rotate = ''; face.classList.remove('in'); await sleep(1000);
+  await closeEyes();
+  await say('일어나자.');
+  hideBox();
+  // 초원 위 이디야 매장, 앞에 앉은 월이
+  show('bgCafe'); $('sign').style.display = 'flex';
+  cur = { ...W0 }; sprite('sit'); placeWol(W0.x, W0.y, W0.s); wol.style.display = 'block';
+  await openEyes();
+  await bark(3);
+  await say('날 따라와!', '월이');
+  const c = await choose(['따라가기', '안 따라가기']);
+  hideBox();
+  if (c === 0) {
+    const go = walkTo({ x: 840, y: 548, s: 0.13 }, 3200);
+    await sleep(500);
+    await walkIn();
+    await go;
+  } else {
+    sprite('angry'); await sleep(500); await bark(2, 'angry');
+    await say('맘대로 해라!', '월이');
+    hideBox();
+    await walkTo({ x: 840, y: 548, s: 0.13 }, 3000);
+    show('bgOpen'); await sleep(400);
+    await tween(400, (k) => { wol.style.opacity = String(1 - k); });
+    wol.style.display = 'none'; wol.style.opacity = '1';
+    show('bgCafe'); await sleep(400);
+    await say('어쩔 수 없나...');
+    hideBox();
+    await walkIn();
+  }
+  if (me === runId) await toProject();
+};
+$('skip').onclick = async () => { skipping = true; setLids(1, 0); face.classList.remove('in'); hideBox(); choices.style.display = 'none'; if (advance) advance(); await toProject(); };
+$('again').onclick = () => { run(); };
+fit();
+if (location.hash === '#hub') { setLids(1, 0); openHub(); } else run();
+</script>
+</body>
+</html>
