@@ -830,9 +830,9 @@ class Intro extends DCLogic {
     };
     this.max = () => this.sc ? Math.max(1, this.sc.scrollHeight - this.sc.clientHeight) : 1;
     this.skip = () => { if (this.sc) this.sc.scrollTop = this.max(); this.p = 1; this.setState({ auto: false }); };
-    this.replay = () => { if (this.sc) this.sc.scrollTop = 0; this.p = 0; this.setState({ auto: false }); };
+    this.replay = () => { this.done = false; if (this.sc) this.sc.scrollTop = 0; this.p = 0; this.setState({ auto: false }); };
     this.toggleAuto = () => {
-      if (!this.state.auto && this.p > 0.97 && this.sc) { this.sc.scrollTop = 0; this.p = 0; }
+      if (!this.state.auto && this.p > 0.97 && this.sc) { this.done = false; this.sc.scrollTop = 0; this.p = 0; }
       this.setState({ auto: !this.state.auto });
     };
   }
@@ -1016,6 +1016,12 @@ class Intro extends DCLogic {
         const m = this.max();
         this.sc.scrollTop = Math.min(m, this.sc.scrollTop + m / (10 * 60) * (this.p > 0.5 && this.p < 0.62 ? 2.2 : 1));
         if (this.sc.scrollTop >= m - 1) this.setState({ auto: false });
+      }
+      // 우주에 한 번 도착하면 위로 스크롤해도 인트로로 되돌아가지 않게 고정 (다시 보기 버튼으로만 처음부터)
+      if (this.sc && !this.state.auto) {
+        const m = this.max();
+        if (this.done) { if (this.sc.scrollTop < m - 1) this.sc.scrollTop = m; }
+        else if (this.sc.scrollTop >= m - 1) this.done = true;
       }
       const target = this.sc ? this.sc.scrollTop / this.max() : 0;
       this.p += (target - this.p) * 0.12;
