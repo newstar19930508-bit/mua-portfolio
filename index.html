@@ -1222,7 +1222,17 @@ class Intro extends DCLogic {
     const nowT = performance.now(), mdt = Math.min(0.1, (nowT - mlT) / 1000); mlT = nowT;
     const btns = [['bSkip', 'top'], ['bAuto', 'bottom'], ['bReplay', 'bottom']];
     if (mobBtns !== MQ.matches) { mobBtns = MQ.matches; btns.forEach(([id, side]) => { const b = $(id); b.style.right = mobBtns ? '16px' : '32px'; b.style[side] = mobBtns ? 'calc(' + (side === 'top' ? 16 : 22) + 'px + env(safe-area-inset-' + side + '))' : '28px'; }); }
-    if (!MQ.matches) { if (cur) { cur = null; fit(); } if (focusOn) { focusOn = false; mob.style.display = 'none'; uni.freeze = false; } return; }
+    if (!MQ.matches) {
+      if (cur) { cur = null; fit(); }
+      if (focusOn || artId !== null || mob.style.display === 'block') {   // 폰 화면에서 다시 넓어지면 데스크톱 상태로 완전히 되돌림
+        focusOn = false; endAt = 0; uni.freeze = false; uni.setState({ hover: -1 });
+        mob.classList.remove('on'); mob.style.display = 'none';
+        if (artId !== null) hideArt();
+        stage.classList.remove('blurred'); stage.style.webkitMaskImage = stage.style.maskImage = 'none';
+        $('uniUi').style.visibility = ''; $('bReplay').style.visibility = '';
+      }
+      return;
+    }
     const W = innerWidth, H = innerHeight, s0 = Math.min(W / 1440, H / 900), s1 = Math.max(W / 1440, H / 900);
     const p = intro.p;
     let S, Tx, Ty, oy = 0;
