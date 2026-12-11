@@ -100,9 +100,8 @@ a.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-inde
   <nav id="hubMenu" class="px" aria-label="프로젝트 메뉴">
     <div class="q">PROJECT MENU</div>
     <a href="ediya_01.html" data-line="왜 다시 만들어야 했는지, 거기서부터 시작해요."><i>01</i><div><b>프로젝트 개요</b><span>문제와 전략</span></div></a>
-    <a href="ediya_02.html" data-line="파란색은 지키고, 나머지는 새로 블렌딩했어요."><i>02</i><div><b>브랜드 디자인</b><span>컬러 · 서체 · 카피 · 월이</span></div></a>
-    <a href="ediya_03.html" data-line="보기만 하는 홈페이지 말고, 들르는 홈페이지예요."><i>03</i><div><b>브랜드 경험</b><span>랜딩 · 모바일 · 프로토타입</span></div></a>
-    <a href="ediya_04.html" data-line="스물다섯 해의 안부를 전하러 가요."><i>04</i><div><b>25주년 캠페인</b><span>포스터 · 계절 시리즈</span></div></a>
+    <a href="ediya_02.html" data-line="파란색은 지키고, 나머지는 새로 블렌딩했어요."><i>02</i><div><b>브랜드 디자인</b><span>컬러, 서체, 카피, 월이</span></div></a>
+    <a href="ediya_03.html" data-line="보기만 하는 홈페이지 말고, 들르는 홈페이지예요."><i>03</i><div><b>브랜드 경험</b><span>랜딩, 모바일, 프로토타입</span></div></a>
   </nav>
 </div>
 <a class="back" href="index.html" id="back" aria-label="우주로 돌아가기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
@@ -215,7 +214,7 @@ hubLinks.forEach((a, i) => {
 $('hubMenu').addEventListener('mouseleave', () => typeHub(HUB_LINE));
 addEventListener('keydown', (e) => {
   if ($('hub').style.display !== 'block') return;
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); markHub((hubSel + (e.key === 'ArrowDown' ? 1 : -1) + 4) % 4, true); hubLinks[hubSel].focus(); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); markHub((hubSel + (e.key === 'ArrowDown' ? 1 : -1) + hubLinks.length) % hubLinks.length, true); hubLinks[hubSel].focus(); }
 });
 const openHub = () => {
   $('hub').style.display = 'block'; $('skip').style.display = 'none'; $('back').style.display = 'none';

@@ -22,16 +22,16 @@ a{color:inherit}
 @media (max-width:760px){.bar{gap:10px}.bar .logo{display:none}.bar nav a{padding:8px 9px;font-size:13px}.bar nav a i{display:none}.bar .menu{padding:7px 10px;font-size:12px}}
 
 main{padding-top:var(--bar)}
-.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 section{padding:clamp(72px,11vw,140px) 0}
 .eyebrow{font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--blue);text-transform:uppercase;margin:0 0 18px}
-.lead{font-size:clamp(17px,1.5vw,20px);color:var(--sub);max-width:640px}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--sub)}
 h2.h{font-size:clamp(30px,4.2vw,52px);margin:0 0 24px}
 h3.h{font-size:clamp(22px,2.2vw,28px);margin:0 0 12px}
 .dark{background:var(--navy);color:var(--paper)}
 .dark .lead{color:rgba(251,246,239,.72)}
 .dark .eyebrow{color:#9fb3ff}
-.creamy{background:var(--cream)}
+.creamy{background:var(--cream);--sec:var(--cream)}
 
 /* 페이지 머리 */
 .top{padding:clamp(56px,8vw,110px) 0 clamp(56px,8vw,100px)}
@@ -39,11 +39,10 @@ h3.h{font-size:clamp(22px,2.2vw,28px);margin:0 0 12px}
 .top h1{font-size:clamp(38px,6vw,76px);margin:0 0 28px}
 
 /* 결정 노트 */
-.note{position:relative;background:var(--cream);border:2px solid var(--navy);padding:30px 32px 28px 32px;margin:40px 0;max-width:760px;color:var(--navy)}
-.note::before{content:'';position:absolute;inset:6px -8px -8px 6px;border:2px solid var(--navy);z-index:-1;background:var(--paper)}
+.note{position:relative;background:var(--cream);border:2px solid var(--navy);padding:30px 34px 30px;margin:40px 0 8px;color:var(--navy);box-shadow:8px 8px 0 -2px var(--sec,var(--paper)),8px 8px 0 0 var(--navy)}
 .note .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.18em;margin-bottom:12px}
 .note .tag svg{width:20px;height:20px;image-rendering:pixelated;shape-rendering:crispEdges}
-.note p{margin:0;font-size:17px;line-height:1.8}
+.note p{margin:0;font-size:17px;line-height:1.85}
 .note p b{font-weight:800}
 .dark .note{color:var(--navy)}
 
@@ -66,3 +65,5 @@ footer{background:var(--navy);color:rgba(251,246,239,.55);font-size:13px;padding
 @media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
 .src{font-size:12px;color:var(--sub);margin-top:14px}
 .dark .src{color:rgba(251,246,239,.5)}
+
+@media (min-width:1100px){.one{white-space:nowrap}}
