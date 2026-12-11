@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MUA · 포트폴리오 (작업 중)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
 <style>
 html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1630 0%,#0A1026 60%,#060A1A 100%);overflow:hidden}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -21,23 +21,24 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
 #rotate .ph:after{content:'';position:absolute;left:50%;bottom:6px;width:10px;height:2px;margin-left:-5px;background:#C9A24A;border-radius:2px}
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 #rotate p{margin:0}
-#rotate button{margin-top:10px;background:none;border:1px solid rgba(242,238,232,.35);color:#B8C0D6;border-radius:999px;padding:10px 18px;font-size:12px;font-family:inherit}
+#rotate button{margin-top:10px;background:none;border:1px solid rgba(242,238,232,.35);color:#D4C7B0;border-radius:999px;padding:10px 18px;font-size:12px;font-family:inherit}
 
-#mob{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:28px 26px calc(26px + env(safe-area-inset-bottom));display:none;color:#F2EEE8;font-family:'Noto Sans KR',sans-serif;background:linear-gradient(to bottom,rgba(10,16,38,0) 0%,rgba(10,16,38,.82) 22%,rgba(8,12,30,.95) 100%);opacity:0;transition:opacity .5s}
+#mob{position:fixed;left:0;right:0;bottom:0;z-index:30;word-break:keep-all;padding:28px 26px calc(26px + env(safe-area-inset-bottom));display:none;color:#F2EEE8;font-family:'Noto Sans KR',sans-serif;background:linear-gradient(to bottom,rgba(10,16,38,0) 0%,rgba(10,16,38,.82) 22%,rgba(8,12,30,.95) 100%);opacity:0;transition:opacity .5s}
 #mob.on{opacity:1}
 #mob .code{font-size:11px;letter-spacing:.2em;color:#C9A24A;margin:0 0 6px}
-#mob .ttl{font-family:'Noto Serif KR',serif;font-size:22px;font-weight:600;margin:0 0 4px}
-#mob .typ{font-size:12px;color:#B8C0D6;margin:0 0 10px}
+#mob .ttl{font-family:'Noto Sans KR',sans-serif;font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+#mob .typ{font-size:12px;color:#D4C7B0;margin:0 0 10px}
 #mob .dsc{font-size:14px;line-height:1.6;margin:0 0 16px;color:#E6E2DA}
 #mob .row{display:flex;gap:10px;font-size:13px;color:#E6E2DA;padding:7px 0;border-top:1px solid rgba(242,238,232,.12)}
 #mob .row b{width:56px;flex:none;font-weight:500;color:#C9A24A}
-#mob .go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(242,238,232,.16);background:rgba(201,162,74,.16);color:#F2EEE8;font-size:14px;font-family:inherit}
+#mob .go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;line-height:1;padding:0 18px 0 22px;border-radius:999px;border:1px solid rgba(242,238,232,.16);background:rgba(201,162,74,.16);color:#F2EEE8;font-size:14px;font-family:inherit}
 #mob .go[disabled]{opacity:.45}
-#mob .nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:11px;color:#8E97B3}
+#mob .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:18px;font-size:11px;color:#A99D88}
 #mob .dots{display:flex;gap:6px}#mob .dots i{width:6px;height:6px;border-radius:50%;background:rgba(242,238,232,.25)}#mob .dots i.on{background:#C9A24A}
-#mob .back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#8E97B3;font-size:11px;font-family:inherit;padding:8px 0}
+#mob .back{justify-self:end;display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#A99D88;font-size:11px;font-family:inherit;padding:8px 0}
 #mobArt{position:fixed;left:0;right:0;top:0;height:60vh;z-index:25;display:none;align-items:center;justify-content:center;pointer-events:none}
-#mobArt img,#mobArt canvas{height:auto;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1);opacity:0;transform:scale(.6)}
+#mobArt img,#mobArt canvas{height:auto;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);opacity:0;transform:scale(.92);will-change:opacity,transform}
+#mob .go svg{flex:none;display:block}
 #mobArt.on img,#mobArt.on canvas{opacity:1;transform:scale(1)}
 #mobArt img.sun{animation:sunspin 90s linear infinite, sunpulse 5s ease-in-out infinite}
 @keyframes sunspin{to{rotate:360deg}}@keyframes sunpulse{50%{filter:brightness(1.12)}}
@@ -50,7 +51,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
 <div id="rotate" role="dialog" aria-label="화면 방향 안내">
   <div class="ph" aria-hidden="true"></div>
   <p style="font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600">화면을 가로로 돌려 주세요</p>
-  <p style="font-size:13px;color:#B8C0D6;line-height:1.6">가로 화면에서 우주가 더 크게 펼쳐져요.<br>돌려도 그대로라면 화면 회전 잠금을 꺼 주세요.</p>
+  <p style="font-size:13px;color:#D4C7B0;line-height:1.6">가로 화면에서 우주가 더 크게 펼쳐져요.<br>돌려도 그대로라면 화면 회전 잠금을 꺼 주세요.</p>
   <button type="button" id="portraitOk">세로로 그냥 볼게요</button>
 </div>
 <div id="mobArt" aria-hidden="true"></div>
@@ -83,7 +84,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
     <div id="card" class="hide" style="position:absolute;width:max-content;white-space:nowrap;box-sizing:border-box;padding:16px 20px;border:1px solid rgba(201,162,74,.6);border-radius:12px;background:rgba(14,22,48,.9);display:flex;flex-direction:column;gap:4px">
       <p id="cCode" style="margin:0;font-size:11px;letter-spacing:.18em;color:#C9A24A"></p>
       <p id="cTitle" style="margin:0;font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600"></p>
-      <p id="cType" style="margin:0;font-size:12px;color:#B8C0D6"></p>
+      <p id="cType" style="margin:0;font-size:12px;color:#D4C7B0"></p>
       <p id="cHint" style="margin:6px 0 0;font-size:12px;color:#C9A24A">상세 페이지 준비 중</p>
     </div>
   </div>
@@ -1179,11 +1180,21 @@ class Intro extends DCLogic {
       } else {
         const im = new Image(); im.alt = ''; im.src = id < 0 ? 'hi_sun.webp' : (HI[c.img] || c.img);
         im.className = id < 0 ? 'sun' : 'drift'; art.appendChild(im);
-        const fitIm = () => { const asp = im.naturalWidth / im.naturalHeight || 1; im.style.width = Math.min(innerWidth * (asp > 1.4 ? 0.8 : 0.64), innerHeight * 0.4 * asp) + 'px'; }; if (im.complete) fitIm(); else im.onload = fitIm;
+        const fitIm = () => { const asp = im.naturalWidth / im.naturalHeight || 1; im.style.width = Math.min(innerWidth * (asp > 1.4 ? 0.8 : 0.64), artH() * 0.72 * asp) + 'px'; };
+        art.style.display = 'flex';
+        const reveal = () => { if (artId !== id) return; fitIm(); requestAnimationFrame(() => art.classList.add('on')); };
+        (im.decode ? im.decode() : Promise.resolve()).then(reveal, reveal);
+        return;
       }
       art.style.display = 'flex'; requestAnimationFrame(() => art.classList.add('on'));
-    }, 220);
+    }, 160);
   };
+  // 행성 그림은 패널 위 빈 공간의 한가운데에 오게
+  const artH = () => { const top = mob.style.display === 'block' ? mob.getBoundingClientRect().top : innerHeight * 0.6; return Math.max(200, top); };
+  const placeArt = () => { art.style.height = artH() + 'px'; };
+  // 큰 행성 그림을 미리 받아 둬서 넘길 때 끊기지 않게
+  let preloaded = false;
+  const preloadArt = () => { if (preloaded) return; preloaded = true; ['hi_sun.webp', 'hi_bean_body.webp', 'hi_ring_strip.webp', ...Object.values(HI)].forEach((u) => { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); }); };
   const hideArt = () => { artId = null; art.classList.remove('on'); setTimeout(() => { if (artId === null) art.style.display = 'none'; }, 450); };
   const drawBean = (t) => {
     if (!beanCv || !(beanIm.complete && beanIm.naturalWidth)) return;
@@ -1210,6 +1221,7 @@ class Intro extends DCLogic {
         + '<p class="dsc">' + (c.desc || '다음 이야기를 준비하고 있어요') + '</p>'
         + (c.sub ? '<button class="go" type="button" id="mobGo">들어가기<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>' : '<button class="go" type="button" disabled>준비 중</button>');
     }
+    preloadArt();
     mob.innerHTML = h + '<div class="nav">' + dots + '<span>← 밀어서 넘기기 →</span><button class="back" type="button" id="mobBack"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>처음으로</button></div>';
     const g = $('mobGo'); if (g) g.onclick = () => openSub(uni.cfg[id]);
     $('mobBack').onclick = () => { focusOn = false; mob.classList.remove('on'); setTimeout(() => { mob.style.display = 'none'; }, 500); uni.freeze = false; uni.setState({ hover: -1 }); intro.replay(); };
@@ -1252,7 +1264,7 @@ class Intro extends DCLogic {
       // 초점: 위쪽 1/3 지점에 태양이나 행성
       const id = order[fIdx];
       const P = id < 0 ? { x: uni.cx, y: uni.cy } : uni.pos[id];
-      S = s0 * 1.8; Tx = P.x; Ty = P.y; oy = (0.3 - 0.5) * H;
+      placeArt(); S = Math.max(s0 * 1.8, H / 900 * 1.04); Tx = P.x; Ty = P.y; oy = artH() / 2 - H / 2;
       showArt(id); drawBean(nowT / 1000);
     }
     if (!cur) cur = { S, Tx, Ty, oy };
