@@ -194,7 +194,7 @@ class Universe extends DCLogic {
     };
     this.cfg = [
       { desc: '익숙한 커피를 다시 보게 만드는 리브랜딩', title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'bean_body.webp', sub: { href: 'ediya-night/index.html' }, saturn: { strip: 'ring_strip.webp', loopW: 320, sec: 30 }, R: 82, orbit: 285, ph: 0.35 },
-      { desc: '오늘은 배우고 내일은 알려주는, 생활 Tip이 오가는 광장', title: '팁플레이스', name: '초록 광장 행성', type: 'BX · 웹 서비스 기획', img: 'planet_teal.webp', sub: { href: 'tiplace/index.html' }, R: 44, orbit: 440, ph: 2.75, spinImg: 0.08 },
+      { desc: '오늘은 배우고 내일은 알려주는, 생활 Tip이 오가는 광장', title: '팁플레이스', name: '모냐 행성', type: 'BX · 웹 서비스 기획', img: 'monya_body.webp', saturn: { word: 'word.webp', sec: 40, body: [-400.0, -434.6, 801.0, 870.2], deg: [44.2, 29.0, 15.9, 2.7, -11.6, -29.3, -46.1, -90] }, sub: { href: 'tiplace/index.html' }, R: 82, orbit: 440, ph: 2.75 },
       { desc: '비워 두어야 채워지는 향, 무아의 디퓨저 브랜드', title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { href: 'scent.html' }, R: 52, orbit: 590, ph: 5.3, sway: true }
     ];
     this.ORB = [285, 440, 590];
@@ -636,7 +636,28 @@ class Universe extends DCLogic {
     if (pl.ring) this.ringPass(ctx, pl, p, t, R, true);
     if (c.moon) this.moon(ctx, p, R, t, true);
   }
+  // 팁플레이스 글자와 Tip 코인이 위성처럼 도는 고리
+  wordDraw(g, pl, im, R, t) {
+    const sp = pl.c.saturn, q = (2 * R) / 2040, b = sp.body;
+    if (!pl.strip) { pl.strip = new Image(); pl.strip.src = sp.word; }
+    const st = pl.strip, ok = st.complete && st.naturalWidth, c = st.naturalHeight;
+    const be = -13 * Math.PI / 180, cb = Math.cos(be), sb = Math.sin(be), A = 800, k = 0.34, ps = [], deg = sp.deg, n = deg.length;
+    for (let w = 0; w < 2; w++) for (let i = 0; i < n; i++) {
+      const th = (deg[i] + 90 + w * 180) * Math.PI / 180 + t / sp.sec * 2 * Math.PI, z = Math.sin(th), u = A * Math.cos(th), v = A * k * z;
+      ps.push({ i, z, x: u * cb - v * sb, y: u * sb + v * cb, s: 0.86 + 0.18 * z });
+    }
+    ps.sort((a, d) => a.z - d.z);
+    const put = (f) => ps.forEach((p) => {
+      if ((p.z > 0) !== f) return;
+      const coin = p.i === n - 1, h = (coin ? 250 : 440) * p.s * q, sx = coin ? 1 : Math.sign(p.z) * Math.max(0.12, Math.min(1, Math.abs(p.z) * 1.15));
+      g.save(); g.translate(p.x * q, p.y * q); g.transform(sx, sx * Math.tan(be) * (coin ? 0 : 0.55), 0, 1, 0, 0); if (!f) g.globalAlpha *= 0.5; g.drawImage(st, p.i * c, 0, c, c, -h / 2, -h / 2, h, h); g.restore();
+    });
+    if (ok) put(false);
+    g.drawImage(im, b[0] * q, b[1] * q, b[2] * q, b[3] * q);
+    if (ok) put(true);
+  }
   saturnDraw(g, pl, im, R, t) {
+    if (pl.c.saturn.word) return this.wordDraw(g, pl, im, R, t);
     const sp = pl.c.saturn, q = (2 * R) / 2040, D = 2;
     if (!pl.strip) { pl.strip = new Image(); pl.strip.src = sp.strip; }
     const st = pl.strip;
@@ -1180,7 +1201,7 @@ class Intro extends DCLogic {
   // ───── 세로 폰 전용: 오프닝은 꽉 차게 당기고, 끝나면 태양·행성을 하나씩 넘겨 보기 ─────
   const MQ = matchMedia('(orientation: portrait) and (max-width: 900px)');
   const mob = $('mob');
-  const HI = { 'planet_inf.webp': 'hi_inf.webp', 'planet_yarn.webp': 'hi_yarn.webp', 'planet_teal.webp': 'hi_teal.webp', 'planet_cobalt.webp': 'hi_cobalt.webp', 'planet_violet.webp': 'hi_violet.webp' };
+  const HI = { 'planet_inf.webp': 'hi_inf.webp', 'planet_yarn.webp': 'hi_yarn.webp', 'planet_cobalt.webp': 'hi_cobalt.webp', 'planet_violet.webp': 'hi_violet.webp' };
   const art = $('mobArt'); let artId = null, beanCv = null, beanPl = null, beanIm = null;
   const showArt = (id) => {
     if (artId === id) return; artId = id; art.classList.remove('on');
@@ -1190,8 +1211,8 @@ class Intro extends DCLogic {
       const c = id < 0 ? null : uni.cfg[id];
       if (c && c.saturn) {
         beanCv = document.createElement('canvas'); art.appendChild(beanCv);
-        if (!beanIm) { beanIm = new Image(); beanIm.src = 'hi_bean_body.webp'; }
-        beanPl = { c: { saturn: { strip: 'hi_ring_strip.webp', loopW: 1100, sec: 30 } } };
+        beanIm = new Image(); beanIm.src = 'hi_' + c.img;
+        beanPl = { c: { saturn: c.saturn.word ? { ...c.saturn, word: 'hi_' + c.saturn.word } : { strip: 'hi_ring_strip.webp', loopW: 1100, sec: 30 } } };
       } else {
         const im = new Image(); im.alt = ''; im.src = id < 0 ? 'hi_sun.webp' : (HI[c.img] || c.img);
         im.className = id < 0 ? 'sun' : 'drift'; art.appendChild(im);
@@ -1209,12 +1230,12 @@ class Intro extends DCLogic {
   const placeArt = () => { art.style.height = artH() + 'px'; };
   // 큰 행성 그림을 미리 받아 둬서 넘길 때 끊기지 않게
   let preloaded = false;
-  const preloadArt = () => { if (preloaded) return; preloaded = true; ['hi_sun.webp', 'hi_bean_body.webp', 'hi_ring_strip.webp', ...Object.values(HI)].forEach((u) => { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); }); };
+  const preloadArt = () => { if (preloaded) return; preloaded = true; ['hi_sun.webp', 'hi_bean_body.webp', 'hi_ring_strip.webp', 'hi_monya_body.webp', 'hi_word.webp', ...Object.values(HI)].forEach((u) => { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); }); };
   const hideArt = () => { artId = null; art.classList.remove('on'); setTimeout(() => { if (artId === null) art.style.display = 'none'; }, 450); };
   const drawBean = (t) => {
     if (!beanCv || !(beanIm.complete && beanIm.naturalWidth)) return;
     const cssW = Math.min(innerWidth * 0.86, 520), R = cssW / 2 * 2040 / 2040 * 1.0, D = Math.min(2, devicePixelRatio || 1);
-    const q = (2 * R) / 2040, w = 2040 * q * 0.98, h = w * 0.5;
+    const q = (2 * R) / 2040, w = 2040 * q * 0.98, h = w * 0.62;
     if (beanCv.width !== Math.round(w * D)) { beanCv.width = Math.round(w * D); beanCv.height = Math.round(h * D); beanCv.style.width = w + 'px'; beanCv.style.height = h + 'px'; beanPl.rg = null; }
     const g = beanCv.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, h); g.translate(w / 2, h / 2 + 4);
     uni.saturnDraw(g, beanPl, beanIm, R, t);
