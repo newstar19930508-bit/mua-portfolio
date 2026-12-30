@@ -638,6 +638,7 @@ class Universe extends DCLogic {
   }
   // 제자리에서 도는 모냐와 달처럼 도는 아하
   moonDraw(g, pl, im, R, t) {
+    if (pl.c.saturn.front) { if (pl.t0 === undefined) pl.t0 = t; t -= pl.t0; }   // 폰에서 크게 볼 때는 늘 얼굴부터
     const sp = pl.c.saturn, q = (2 * R) / 2040, rx = 505 * q, ry = 549 * q, D = R > 120 ? 1.5 : 2;
     if (!pl.strip) { pl.strip = new Image(); pl.strip.src = sp.moon; }
     const W = Math.ceil(rx * 2 * D) + 4, H = Math.ceil(ry * 2 * D) + 4;
@@ -1247,7 +1248,7 @@ class Intro extends DCLogic {
       if (c && c.saturn) {
         beanCv = document.createElement('canvas'); art.appendChild(beanCv);
         beanIm = new Image(); beanIm.src = 'hi_' + c.img;
-        beanPl = { c: { saturn: c.saturn.moon ? { ...c.saturn, moon: 'hi_' + c.saturn.moon, arm: 'hi_' + c.saturn.arm } : { strip: 'hi_ring_strip.webp', loopW: 1100, sec: 30 } } };
+        beanPl = { c: { saturn: c.saturn.moon ? { ...c.saturn, moon: 'hi_' + c.saturn.moon, arm: 'hi_' + c.saturn.arm, front: true } : { strip: 'hi_ring_strip.webp', loopW: 1100, sec: 30 } } };
       } else {
         const im = new Image(); im.alt = ''; im.src = id < 0 ? 'hi_sun.webp' : (HI[c.img] || c.img);
         im.className = id < 0 ? 'sun' : 'drift'; art.appendChild(im);
