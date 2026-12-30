@@ -54,6 +54,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
 #stage{transition:filter .6s}
 .pname{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;line-height:1.5;text-shadow:0 0 12px #071030,0 0 4px #071030;transition:opacity .25s}.pname b{display:block;font:600 17px/1.5 'Noto Serif KR',serif;color:#F2EEE8}.pname span{font-size:13px;color:#D4C7B0}
 .hello{position:fixed;z-index:39;left:36px;top:28px;pointer-events:none;opacity:0;transition:opacity .5s;color:#F2EEE8;text-shadow:0 0 12px #071030}.hello b{display:block;font:600 22px/1.5 'Noto Serif KR',serif}.hello span{font-size:14px;color:#D4C7B0}@media(orientation:portrait){.hello{display:none}}
+@view-transition{navigation:auto}
 </style>
 </head>
 <body>
@@ -639,6 +640,7 @@ class Universe extends DCLogic {
   // 제자리에서 도는 모냐와 달처럼 도는 아하
   moonDraw(g, pl, im, R, t) {
     if (pl.c.saturn.front) { if (pl.t0 === undefined) pl.t0 = t; t -= pl.t0; }   // 폰에서 크게 볼 때는 늘 얼굴부터
+    if (!pl.fly) this.tipNow = { t, im: pl.c.saturn.front ? null : im };
     const sp = pl.c.saturn, q = (2 * R) / 2040, rx = 505 * q, ry = 549 * q, D = R > 120 ? 1.5 : 2;
     if (!pl.strip) { pl.strip = new Image(); pl.strip.src = sp.moon; }
     const W = Math.ceil(rx * 2 * D) + 4, H = Math.ceil(ry * 2 * D) + 4;
@@ -651,7 +653,7 @@ class Universe extends DCLogic {
         const hw = Math.pow(Math.max(1e-4, 1 - Math.pow(Math.min(1, Math.abs(v)), P)), 1 / P);
         lo[i] = (Math.asin(Math.max(-1, Math.min(1, u / hw))) / (2 * Math.PI) + 0.5) * tw; ro[i] = Math.min(th - 1, Math.max(0, ((v + 1) / 2 * (th - 1)) | 0)) * tw;
         const l = Math.min(1, Math.max(0, 0.5 - (0.62 * u + 0.55 * v) * 0.62)), rim = Math.pow(Math.min(1, Math.max(0, (r - 0.8) / 0.2)), 1.4) * Math.min(1, Math.max(0, u * 0.8 + v + 0.55)) * 0.5;
-        const c0 = [200, 176, 186], c1 = [262, 236, 184], c2 = [70, 66, 120]; for (let k = 0; k < 3; k++) m[i * 3 + k] = ((c0[k] * (1 - l) + c1[k] * l) * (1 - rim) + c2[k] * rim) / 200;
+        const c0 = [196, 184, 200], c1 = [262, 244, 214], c2 = [70, 66, 120]; for (let k = 0; k < 3; k++) m[i * 3 + k] = ((c0[k] * (1 - l) + c1[k] * l) * (1 - rim) + c2[k] * rim) / 200;
       }
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
       pl.mo = { W, H, tw, ro, lo, al, m, cv, x, img: x.createImageData(W, H), sd: sx.getImageData(0, 0, tw, th).data };
@@ -668,7 +670,7 @@ class Universe extends DCLogic {
     const mx = (u * Math.cos(be) - v * Math.sin(be)) * q, my = (u * Math.sin(be) + v * Math.cos(be) + 40) * q;
     const moon = () => {
       const r = 142 * (1 + 0.14 * z) * q, a = t * 1.15 + 0.35, c = Math.cos(a), s = Math.sin(a), tk = r * 0.24 * s, dim = z < 0 ? 1 + z * 0.35 : 1;
-      g.save(); g.translate(mx, my); g.rotate(0.14);
+      g.save(); g.translate(mx, my); g.rotate(0.14); if (pl.ca !== undefined) g.globalAlpha *= pl.ca;
       const gl = g.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 1.7); gl.addColorStop(0, `rgba(255,214,120,${0.3 * dim})`); gl.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, r * 1.7, 0, 7); g.fill();
       const side = c >= 0 ? 1 : -1, w = Math.max(0.03, Math.abs(c));
       for (let k = 7; k >= 0; k--) { g.save(); g.translate(-tk * side * (k / 7 - 0.5), 0); g.scale(w, 1); g.fillStyle = `rgb(${(176 - k * 6) * dim | 0},${(112 - k * 5) * dim | 0},${(44 - k * 2) * dim | 0})`; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
@@ -756,7 +758,7 @@ class Universe extends DCLogic {
     if (c.spinImg) g.rotate(t * c.spinImg);
     if (c.sway) g.rotate(Math.sin(t * 0.45) * 0.07);
     if (c.logoRing) g.rotate(-0.12 + Math.sin(t * 0.3) * 0.04);
-    if (c.saturn) { this.saturnDraw(g, pl, im, R, t); }
+    if (c.saturn) { if (this.hideC !== c) this.saturnDraw(g, pl, im, R, t); }
     else if (nF > 1) {
       const fp = ((t / c.spinSec) % 1 + 1) % 1 * nF, k0 = Math.floor(fp) % nF, k1 = (k0 + 1) % nF, fr = fp - Math.floor(fp);
       g.drawImage(im, 0, k0 * fH, im.naturalWidth, fH, -w / 2, -h / 2, w, h);
@@ -1209,8 +1211,35 @@ class Intro extends DCLogic {
   sc.addEventListener('mousemove', (e) => { if (intro.p > 0.86) uni.onMove({ clientX: e.clientX, clientY: e.clientY, currentTarget: $('uniCanvas') }); });
   sc.addEventListener('mouseleave', () => uni.onLeave());
   const sub = $('sub'), subVid = $('subVid'), subImg = $('subImg');
+  // 팁플레이스: 모냐가 얼굴을 보이며 가까이 온 뒤, 다음 페이지에서 광장으로 내려앉는다
+  let flying = false;
+  const flyIn = (c) => {
+    if (flying) return; flying = true;
+    const i = uni.cfg.indexOf(c), cv = document.createElement('canvas'), W = innerWidth, Hh = innerHeight, dp = Math.min(2, devicePixelRatio || 1);
+    const im = new Image(); im.src = 'hi_' + c.img; const mk = (s) => { const n = new Image(); n.src = s; return n; };
+    const tn = uni.tipNow ? uni.tipNow.t : 0, turn = c.saturn.turn, t1 = Math.ceil(tn / turn + 0.02) * turn, fp = { fly: 1, ca: 1, c: { saturn: c.saturn }, strip: mk('hi_' + c.saturn.moon), am: mk('hi_' + c.saturn.arm) }, oc = document.createElement('canvas'), og = oc.getContext('2d');
+    const sky = mk('bg.jpg'); mk('tiplace/img/monya_planet.webp');
+    ['hero.webp', 'hero_oil.webp', 'monya_oil.webp'].forEach((f) => { new Image().src = 'tiplace/img/' + f; });
+    const p = uni.pos[i], mb = MQ.matches && beanCv, r = mb ? beanCv.getBoundingClientRect() : null, cr = $('uniCanvas').getBoundingClientRect();
+    const x0 = mb ? r.left + r.width / 2 : cr.left + p.x * cr.width / $('uniCanvas').clientWidth, y0 = mb ? r.top + r.height / 2 : cr.top + p.y, R0 = mb ? Math.min(W * 0.86, 520) / 2 : c.R * p.k;
+    const h1 = Math.min(Hh * 0.46, W * 0.62), R1 = h1 / 1.0765;
+    cv.width = W * dp; cv.height = Hh * dp; cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:99;touch-action:none'; document.body.appendChild(cv);
+    const g = cv.getContext('2d'), T = 1150, ez = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; let t0 = 0, gone = false;
+    const go = () => { if (gone) return; gone = true; try { sessionStorage.setItem('muaEnter', '1'); } catch (e) {} location.href = c.sub.href; };
+    const step = (now) => {
+      if (!t0) { t0 = now; uni.hideC = c; if (mb) beanCv.style.visibility = 'hidden'; } const x = Math.min(1, (now - t0) / T), e = ez(x), R = R0 + (R1 - R0) * e, X = x0 + (W / 2 - x0) * e, Y = y0 + (Hh * 0.46 - y0) * e;
+      g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, W, Hh);
+      g.globalAlpha = Math.min(1, x * 1.7); g.fillStyle = '#060b22'; if (sky.complete && sky.naturalWidth) { const n = sky.naturalWidth, m = sky.naturalHeight, k = Math.max(W / n, Hh / m) * 1.06; g.drawImage(sky, (W - n * k) / 2, (Hh - m * k) / 2, n * k, m * k); } else g.fillRect(0, 0, W, Hh);
+      g.globalAlpha = 1; const ow = R1 * 2.1, oh = R1 * 1.5, w = ow * R / R1, hh = oh * R / R1, ts = 1 - Math.pow(1 - x, 2.6); if (oc.width !== Math.round(ow * dp)) { oc.width = Math.round(ow * dp); oc.height = Math.round(oh * dp); }
+      fp.ca = 1 - Math.max(0, Math.min(1, (x - 0.35) / 0.4)); og.setTransform(dp, 0, 0, dp, 0, 0); og.clearRect(0, 0, ow, oh); og.translate(ow / 2, oh / 2); if (im.complete && im.naturalWidth) uni.moonDraw(og, fp, im, R1, tn + (t1 - tn) * ts);
+      g.translate(X, Y); g.rotate(Math.sin(x * Math.PI) * -0.16); g.drawImage(oc, -w / 2, -hh / 2, w, hh);
+      if (x < 1) requestAnimationFrame(step); else go();
+    };
+    const start = () => requestAnimationFrame(step); (im.decode ? im.decode() : Promise.resolve()).then(start, start); setTimeout(go, 4000);
+    addEventListener('pageshow', (ev) => { if (ev.persisted) { cv.remove(); flying = false; uni.hideC = null; if (beanCv) beanCv.style.visibility = ''; } }, { once: true });
+  };
   const openSub = (c) => {
-    if (c.sub.href) { try { sessionStorage.setItem('muaReturn', String(uni.cfg.indexOf(c))); } catch (e) {} location.href = c.sub.href; return; }
+    if (c.sub.href) { try { sessionStorage.setItem('muaReturn', String(uni.cfg.indexOf(c))); } catch (e) {} if (c.saturn && c.saturn.moon && !matchMedia('(prefers-reduced-motion: reduce)').matches) flyIn(c); else location.href = c.sub.href; return; }
     subVid.classList.toggle('hide', c.sub.type !== 'video'); subImg.classList.toggle('hide', c.sub.type !== 'img');
     if (c.sub.type === 'video') { subVid.src = c.sub.src; subVid.play().catch(() => {}); } else subImg.src = c.sub.src;
     sub.classList.remove('hide'); requestAnimationFrame(() => { sub.style.opacity = '1'; });

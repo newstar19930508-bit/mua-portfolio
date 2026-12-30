@@ -40,9 +40,92 @@ h1,h2,h3{font-family:'Jua','Gothic A1',sans-serif;font-weight:400;font-synthesis
 .br{display:none}
 @media(max-width:820px){:root{--pad:22px}body{font-size:17px}#out.dn{opacity:0;visibility:hidden}#meet p{font-size:27px}.br{display:inline}#hero{min-height:680px}#hero>img{object-position:73% 100%;height:74%;top:26%}#hero{background:linear-gradient(#A5D27A,#A5D27A)}.board{left:16px;right:16px;top:74px;transform:none;width:auto;padding:18px 20px;border-radius:20px;border-width:3px}.board h1{font-size:44px}.board .s{font-size:21px;margin:4px 0}.board>p:not(.s){font-size:15.5px;line-height:1.6}.board dl{font-size:15px;margin-top:10px;padding-top:10px}.say,.iv,.why,.ab,.rl,.two,.two.r,.nx,.ret{grid-template-columns:1fr}.iv>div:nth-child(2){margin-top:0}.two>img{order:-1}.bub{font-size:18px}.cmp{aspect-ratio:4/5;border-width:3px}.cap2{font-size:15px}.c1,.c4,.c5{grid-column:span 12}.c2{grid-column:span 7}.c3{grid-column:span 5}.sys>div{min-height:150px;padding:20px}.shot{border-width:3px;border-radius:14px}.stars button{flex:0 1 48px;min-width:0;height:48px}.rl>*{min-width:0}#meet .c{bottom:22%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+/* 우주에서 들어올 때만 */
+#en{position:fixed;inset:0;width:100%;height:100%;z-index:50;touch-action:none}html.enter,html.enter body{background:transparent}html.enter{background:#060b22 url(../bg.jpg) center/max(106vw,212vh) auto no-repeat fixed}@view-transition{navigation:auto}.board{transition:opacity .5s,translate .6s cubic-bezier(.2,.8,.3,1)}html.enter .board,html.enter #out{opacity:0}html.enter:not(.drawn) body>:not(#en){visibility:hidden}html.enter .board{translate:-28px 0}
 </style>
+<script>try{if(sessionStorage.getItem('muaEnter')){sessionStorage.removeItem('muaEnter');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('enter')}}catch(e){}</script>
 </head>
 <body>
+<script>
+// 우주의 유화 모냐가 광장에 내려앉고, 유화가 지금 그림체로 바뀐다
+(()=>{const de=document.documentElement;if(!de.classList.contains('enter'))return;
+const cv=document.createElement('canvas');cv.id='en';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
+const g=cv.getContext('2d'),ld=s=>{const i=new Image;i.src='img/'+s;return i},pm=ld('monya_planet.webp'),mo=ld('monya_oil.webp'),oil=ld('hero_oil.webp'),flat=ld('hero.webp'),br=ld('brush.webp');let MELT=2;
+let still=0,W,H,dp,fx,fy,fs,B1=null,B2=null;const BX=[.5575,.2773,.3125,.5102],AS=16/9;
+const fit=()=>{W=de.clientWidth;H=innerHeight;dp=Math.min(1.5,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;B1=B2=null;
+ const m=matchMedia('(max-width:820px)').matches,hh=Math.max(H,m?680:620),bh=m?hh*.74:hh,by=m?hh*.26:0,px=m?.73:.62,py=m?1:.6;fs=Math.max(W/AS,bh);fx=(W-fs*AS)*px;fy=by+(bh-fs)*py;fit.top=by};
+fit();addEventListener('resize',fit);
+const C=x=>Math.max(0,Math.min(1,x)),io=x=>x*x*(3-2*x);let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},rr=(a,b)=>a+(b-a)*rn();
+const FALL=.82,PAINT=.9,HOLD=2.25;
+// 큰 붓이 지나간 자리를 쌓는 판. 붓은 한 점에서 나선으로 퍼져 나간다
+const mkBrush=(ox,oy,t0,span,dir,flat)=>{const s=.6,c=document.createElement('canvas');c.width=W*s;c.height=H*s;const x=c.getContext('2d');x.scale(s,s);x.lineCap='round';x.lineJoin='round';
+ const far=Math.hypot(Math.max(ox,W-ox),Math.max(oy,H-oy)/flat)+40,w=Math.max(58,Math.min(W,H*1.3)*.105),L=[];
+ for(let r=0,k=0;r<far+w;r+=w*.62,k++){const len=Math.max(w*1.5,Math.min(r*1.5,w*4.4)),n=Math.max(3,Math.ceil(Math.PI*2*Math.max(r,w*.4)/(len*.62))),o=rr(0,6.3);
+  for(let i=0;i<n;i++)L.push({r:r+rr(-.15,.15)*w,a:o+i/n*Math.PI*2+rr(-.1,.1),len:len*rr(.85,1.25),w:w*rr(.8,1.2),s:t0+span*Math.pow(r/far,.72)+rr(0,.09),d:rr(.2,.34),p:0,b:[rr(-1,1),rr(-1,1),rr(-1,1),rr(-1,1)]})}
+ const at=(q,u)=>{const R=Math.max(q.r,w*.12)+u*q.len*.30,an=q.a+dir*u*q.len*.92/Math.max(q.r+w*.5,w*.8);return[ox+Math.cos(an)*R,oy+Math.sin(an)*R*flat]};
+ return{c,L,at,w,step(t,cb){let all=1;for(const q of L){const e=C((t-q.s)/q.d),v=1-(1-e)*(1-e);if(v<=q.p){if(q.p<1)all=0;continue}if(!q.p&&cb)cb(q,at(q,0),at(q,.25));
+  const n=Math.max(2,Math.ceil((v-q.p)*9));for(let j=0;j<5;j++){const of=(j-2)/2.6*q.w,wd=q.w*(j==2?.56:.34),lag=j==2?0:Math.abs(q.b[j%4])*.13;const v0=Math.max(0,q.p-lag-.02),v1=Math.max(0,v-lag);if(v1<=0)continue;x.lineWidth=wd;x.beginPath();for(let i=0;i<=n;i++){const u=v0+(v1-v0)*i/n,P=at(q,u),Q=at(q,u+.02),dx=Q[0]-P[0],dy=Q[1]-P[1],m=Math.hypot(dx,dy)||1;x.lineTo(P[0]-dy/m*of,P[1]+dx/m*of)}x.stroke()}
+  q.p=v;if(v<1)all=0}if(all&&!this.f){this.f=1;x.fillRect(0,0,W,H)}return all}}};
+// 물감 조각
+let bits=[];const bit=(x,y,vx,vy,col,l,w,life,g0,t)=>bits.push({x,y,vx,vy,col,l,w,life,g0,t,a:Math.atan2(vy,vx),va:rr(-7,7),k:rr(-.5,.5)});
+const drawBits=t=>{bits=bits.filter(b=>t-b.t<b.life);for(const b of bits){const e=t-b.t;if(e<0)continue;const u=e/b.life,x=b.x+b.vx*e*(1-u*.35),y=b.y+b.vy*e+b.g0*e*e/2,a=b.a+b.va*e*.6,f=Math.abs(Math.cos(b.va*e*.9+b.k)),L=b.l*(1-u*.35)*.5,w=b.w*(.18+.82*f)*(1-u*.35),cc=(m,z=0)=>`rgb(${b.col.map(v=>Math.min(255,v*m+z)|0)})`;g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=Math.min(1,(1-u)*2.2);
+ // 끝이 가늘어지는 꽃잎 같은 붓자국
+ const c=b.k*w*1.2;g.beginPath();g.moveTo(-L,0);g.bezierCurveTo(-L*.5,-w*.75+c,L*.45,-w*.7+c,L,c*.3);g.bezierCurveTo(L*.5,w*.55+c,-L*.35,w*.7+c,-L,0);g.fillStyle=cc(1);g.fill();
+ if(w>2.2){g.lineCap='round';g.lineWidth=Math.max(.7,w*.13);for(const[o,m,z]of[[-.32,1.14,16],[.02,.86,0],[.3,.72,0]]){g.strokeStyle=cc(m,z);g.beginPath();g.moveTo(-L*.68,w*o*.5);g.quadraticCurveTo(0,w*o+c,L*.7,w*o*.45+c*.4);g.stroke()}}g.restore()}g.globalAlpha=1};
+const sky=new Image;sky.src='../bg.jpg';const night=()=>{g.fillStyle='#060b22';g.fillRect(0,0,W,H);if(sky.complete&&sky.naturalWidth){const n=sky.naturalWidth,m=sky.naturalHeight,k=Math.max(W/n,H/m)*1.06;g.drawImage(sky,(W-n*k)/2,(H-m*k)/2,n*k,m*k)}};
+let t0=0,done=0,LY=null,splash=0;const end=()=>{if(done)return;done=1;de.classList.remove('enter','drawn');cv.style.transition='opacity .25s';cv.style.opacity=0;setTimeout(()=>cv.remove(),260);removeEventListener('resize',fit)};
+const spring=(q,f,d)=>q<=0?0:Math.exp(-q*d)*Math.sin(q*f);
+const step=now=>{if(done)return;if(!t0)t0=now;const t=(now-t0)/1000;
+ const bw=BX[2]*fs*AS,bh=BX[3]*fs,bx=fx+BX[0]*fs*AS,by=fy+BX[1]*fs,cx=bx+bw/2,foot=by+bh;
+ const h1=Math.min(H*.46,W*.62),R=h1/1.0765,pw=R*2*820/1200,ph=R*2*700/1200,body=ph*646/700;
+ if(!B1){B1=mkBrush(cx,foot-bh*.06,PAINT,.95,1,.8);}if(!LY){LY=document.createElement('canvas');LY.width=cv.width;LY.height=cv.height}
+ g.setTransform(dp,0,0,dp,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
+ const f1=!!still||t>PAINT-.05&&B1.step(t);
+ if(!f1)night();
+ const oim=oil,onw=oim.naturalWidth||oim.width,onh=oim.naturalHeight||oim.height;
+ // 유화 광장: 붓이 지나간 자리에만 보인다
+ if(t>PAINT-.05){const l=LY.getContext('2d');l.setTransform(dp,0,0,dp,0,0);l.globalCompositeOperation='source-over';l.clearRect(0,0,W,H);if(!f1){l.drawImage(B1.c,0,0,W,H);l.globalCompositeOperation='source-in'}
+  if(fit.top){const n=onw,m=onh,s=l.globalCompositeOperation;if(!f1){const z=document.createElement('canvas');z.width=cv.width/2;z.height=cv.height/2;const k=z.getContext('2d');k.scale(dp/2,dp/2);k.drawImage(oim,n*.06,m*.16,n*.3,n*.3*(fit.top+4)/W,0,0,W,fit.top+4);k.drawImage(oim,fx,fy,fs*AS,fs);l.drawImage(z,0,0,W,H)}else{l.drawImage(oim,n*.06,m*.16,n*.3,n*.3*(fit.top+4)/W,0,0,W,fit.top+4);l.drawImage(oim,fx,fy,fs*AS,fs)}}else l.drawImage(oim,fx,fy,fs*AS,fs);
+  
+  g.drawImage(LY,0,0,W,H)}
+ // 모냐: 웅크렸다가 떨어지고, 눌렸다가 튀어 오르며 발이 나온다
+ if(!still&&!(f1&&t>PAINT+1.15)){const a=C(t/.24),f=C((t-.2)/(FALL-.2)),q=t-FALL,fall=f*f*f*.55+f*f*.45,kx=io(C((t-.12)/(FALL-.12))),Yb=H*.46+ph*.46;
+  const lift=Math.sin(C(t/.46)*Math.PI)*H*.045,X=W/2+(cx-W/2)*kx,hop=q>.1?Math.max(0,Math.sin(C((q-.1)/.36)*Math.PI))*bh*.13:0;let Y=Yb+(foot-Yb)*fall-lift-hop,sx=1,sy=1;
+  if(q<0){const st=f*f*.2-(1-f)*Math.sin(a*Math.PI)*.07;sy=1+st;sx=1-st*.62}else if(q<.1){const e=Math.sin(q/.1*Math.PI/2);sy=1.2-.56*e;sx=.876+.5*e}else{const e=q-.1,k=Math.exp(-e*7.5)*Math.cos(e*21);sy=1-.36*k;sx=1+.376*k}
+  const feet=q>.085,hgt=feet?bh:body+(bh*.97-body)*kx;
+  const sh=C(1-(foot-Y)/(H*.4));g.save();g.globalAlpha=.42*sh*(1-C((t-PAINT-.25)/.3));g.fillStyle='#02040f';g.beginPath();g.ellipse(cx,foot-bh*.03,bw*.46*sh*Math.min(1.25,sx),bh*.045*sh,0,0,7);g.fill();g.restore();
+  g.save();g.translate(X,Y);g.rotate(q<0?Math.sin(f*Math.PI)*.10:0);g.scale(sx,sy);if(feet){g.drawImage(mo,-bw/2,-bh,bw,bh)}else{const k=hgt/body;g.drawImage(pm,-pw*k/2,-ph*k*.9614,pw*k,ph*k)}g.restore();
+  if(q>=0&&!splash){splash=1;const G=[[92,178,60],[214,222,62],[34,140,92],[246,214,138],[250,240,214],[52,150,150]];for(let i=0;i<46;i++){const s=i%2?1:-1,v=rr(.25,1)*bw*1.9;bit(cx+s*rr(.1,.5)*bw,foot-rr(0,.04)*bh,s*v,-rr(.35,1.25)*bh*1.5,G[i%6],bw*rr(.06,.13),bw*rr(.028,.055),rr(.55,.95),bh*4.2,t)}}}
+ drawBits(t);
+ if(t>=HOLD)return settle();requestAnimationFrame(step)};
+// 유화 광장이 첫 화면으로 남는다. 내리거나 모냐를 누르면 지금 그림체로
+// 큰 붓이 왔다 갔다 하며 지금 그림으로 칠한다
+const melt=()=>{const c=document.createElement('canvas');c.id='en';c.setAttribute('aria-hidden','true');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d'),s=.6,M=document.createElement('canvas');M.width=W*s;M.height=H*s;const k=M.getContext('2d');k.scale(s,s);k.lineCap='butt';
+ const bw=Math.min(H*.27,W*.50),n=Math.max(4,Math.ceil((H+bw*.2)/(bw*.74))),P=[],y0=bw*.30,dy=(H-bw*.55)/(n-1),pad=bw*.32;
+ // 손목이 도는 것처럼 살짝 휜 길
+ P.push([W+bw*1.1,-bw*.9]);for(let i=0;i<n;i++){const L=i%2,xa=L?-pad:W+pad,xb=L?W+pad:-pad,y=y0+dy*i;for(let j=0;j<=22;j++){const u=j/22;P.push([xa+(xb-xa)*u,y+Math.sin(u*Math.PI)*bw*.10*(L?1:-1)+(u-.5)*dy*.62])}}
+ const e=P[P.length-1];P.push([e[0]+(n%2?-1:1)*bw*1.9,e[1]-bw*.5]);
+ const D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const T=D[D.length-1],at=d=>{d=Math.max(0,Math.min(T,d));let i=1;while(i<D.length-1&&D[i]<d)i++;const u=(d-D[i-1])/(D[i]-D[i-1]||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u]};
+ const hair=[...Array(26)].map((_,i)=>({o:(i-12.5)/26,w:rr(1.15,1.75)/26,a:rr(0,6),g:Math.abs(i-12.5)>9?rr(.25,.6):rr(0,.10)}));let last=0,rot=0,vx=-1,lt=0;MELT=Math.min(2.25,.36*n+.42);
+ // 왕복할 때마다 끝에서 살짝 느려진다
+ return{c,draw(t){const u=C(t/MELT),seg=u*(n+.75),b=Math.floor(seg),f=seg-b,q=(b+(f*f*(3-2*f))*.55+f*.45)/(n+.75),d=T*q;
+  const N=Math.max(1,Math.ceil((d-last)/(bw*.05)));let A=at(last);for(let i=1;i<=N;i++){const dd=last+(d-last)*i/N,B=at(dd),mx=B[0]-A[0],my=B[1]-A[1],m=Math.hypot(mx,my);if(m<.01)continue;const nx=-my/m,ny=mx/m;for(const h of hair){if(Math.sin(dd/bw*2.3+h.a)*.5+.5<h.g)continue;k.lineWidth=h.w*bw;const ox=nx*h.o*bw,oy=ny*h.o*bw,ex=mx/m*2,ey=my/m*2;k.beginPath();k.moveTo(A[0]+ox-ex,A[1]+oy-ey);k.lineTo(B[0]+ox+ex,B[1]+oy+ey);k.stroke()}A=B}
+  const p=at(d),pv=at(d-bw*.12);const dir=Math.max(-1,Math.min(1,(p[0]-pv[0])/(bw*.10)));const dt=Math.min(.05,Math.max(.001,t-lt));lt=t;vx+=(dir-vx)*(1-Math.exp(-dt*13));last=d;
+  const g=x;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);g.drawImage(LY,0,0);
+  // 칠한 자리 가장자리에 젖은 물감 두께
+  g.globalCompositeOperation='destination-out';g.drawImage(M,0,0,c.width,c.height);const tail=C((u-.86)/.12);if(tail>0){g.globalAlpha=tail;g.fillRect(0,0,c.width,c.height);g.globalAlpha=1}
+  g.globalCompositeOperation='source-over';g.setTransform(dp,0,0,dp,0,0);const sw=bw*420/326,shh=sw*1100/420;g.translate(p[0],p[1]);g.rotate(.42-vx*.34);
+  g.globalAlpha=.20;g.fillStyle='#123018';g.beginPath();g.ellipse(bw*.10,bw*.05,bw*.5,bw*.10,0,0,7);g.fill();g.globalAlpha=1;g.drawImage(br,-sw/2,-shh*.90,sw,shh)}}};
+let ML=null,m0=0;const fin2=()=>{de.classList.remove('enter','drawn');if(ML){ML.c.style.transition='opacity .2s';ML.c.style.opacity=0;setTimeout(()=>ML.c.remove(),220)}};
+// 다 녹은 다음에 글상자가 뜬다
+const run=now=>{if(done>1)return;if(!m0)m0=now;const t=(now-m0)/1000;ML.draw(t);if(t<MELT)requestAnimationFrame(run);else{done=2;fin2()}};
+const settle=()=>{if(still||done)return;still=1;ML=melt();if(!ML)return end();done=1;cv.after(ML.c);cv.remove();removeEventListener('resize',fit);requestAnimationFrame(run)};
+const ok=i=>i.decode?i.decode().catch(()=>{}):Promise.resolve();
+Promise.race([Promise.all([pm,mo,oil,flat,sky,br].map(ok)),new Promise(r=>setTimeout(r,3500))]).then(()=>{if(!oil.naturalWidth||!mo.naturalWidth||!pm.naturalWidth)return end();de.classList.add('drawn');requestAnimationFrame(step)});
+night();Promise.all([ok(sky),ok(pm)]).then(()=>{if(t0||done)return;const h1=Math.min(H*.46,W*.62),R=h1/1.0765,pw=R*2*820/1200,ph=R*2*700/1200;g.setTransform(dp,0,0,dp,0,0);night();g.drawImage(pm,W/2-pw/2,H*.46-ph/2,pw,ph)}).catch(()=>{});
+// 누르거나 내리면 건너뛴다
+['pointerdown','wheel','keydown'].forEach(k=>addEventListener(k,()=>{if(done===1){done=2;fin2()}else end()},{once:true,passive:true}))})();
+</script>
 <a id="out" class="btn" href="../index.html">돌아가기</a>
 <header id="hero"><img src="img/hero.webp" alt="풀밭 광장에 모인 이웃들과 하얀 도우미 모냐" fetchpriority="high"><div class="board"><h1><em>팁</em>플레이스</h1><p class="s">오늘은 배우고 <span class="br"><br></span>내일은 알려주고</p><p>혼자 사는 사람이 이웃에게 생활 Tip을 라이브로 배우는 웹입니다.</p><dl><dt>맡은 일</dt><dd>IA, 광장 구조, 웹 설계</dd><dt>기간</dt><dd>2026.12.21 ~ 12.28</dd><dt>팀</dt><dd>9조 구명보트, 5명</dd><dt>도구</dt><dd>Figma, Claude, ChatGPT</dd></dl></div></header>
 <main>
