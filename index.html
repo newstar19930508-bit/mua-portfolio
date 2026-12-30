@@ -53,7 +53,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
 #stage.blurred{filter:blur(3px) brightness(.55)}
 #stage{transition:filter .6s}
 .pname{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;line-height:1.5;text-shadow:0 0 12px #071030,0 0 4px #071030;transition:opacity .25s}.pname b{display:block;font:600 17px/1.5 'Noto Serif KR',serif;color:#F2EEE8}.pname span{font-size:13px;color:#D4C7B0}
-.hello{position:absolute;left:48px;top:32px;color:#F2EEE8;text-shadow:0 0 12px #071030}.hello b{display:block;font:600 22px/1.5 'Noto Serif KR',serif}.hello span{font-size:14px;color:#D4C7B0}
+.hello{position:fixed;z-index:39;left:36px;top:28px;pointer-events:none;opacity:0;transition:opacity .5s;color:#F2EEE8;text-shadow:0 0 12px #071030}.hello b{display:block;font:600 22px/1.5 'Noto Serif KR',serif}.hello span{font-size:14px;color:#D4C7B0}@media(orientation:portrait){.hello{display:none}}
 </style>
 </head>
 <body>
@@ -194,7 +194,7 @@ class Universe extends DCLogic {
     };
     this.cfg = [
       { desc: '익숙한 커피를 다시 보게 만드는 리브랜딩', title: '이디야 리브랜딩', name: '커피콩 행성', type: 'BX · 브랜드 리뉴얼', img: 'bean_body.webp', sub: { href: 'ediya-night/index.html' }, saturn: { strip: 'ring_strip.webp', loopW: 320, sec: 30 }, R: 82, orbit: 285, ph: 0.35 },
-      { desc: '공방과 세계의 공예 재료, 사라져가는 전통 공예를 한 문 안에', title: '공예 정보공유 플랫폼', name: '실뭉치 행성', type: '서비스 · 플랫폼 기획', img: 'planet_yarn.webp', sub: { href: 'craft.html' }, R: 44, orbit: 440, ph: 2.75, spinImg: 0.08 },
+      { desc: '오늘은 배우고 내일은 알려주는, 생활 Tip이 오가는 광장', title: '팁플레이스', name: '초록 광장 행성', type: 'BX · 웹 서비스 기획', img: 'planet_teal.webp', sub: { href: 'tiplace/index.html' }, R: 44, orbit: 440, ph: 2.75, spinImg: 0.08 },
       { desc: '비워 두어야 채워지는 향, 무아의 디퓨저 브랜드', title: '향과연', name: '무한 행성', type: '제품 · 디퓨저 브랜딩', img: 'planet_inf.webp', sub: { href: 'scent.html' }, R: 52, orbit: 590, ph: 5.3, sway: true }
     ];
     this.ORB = [285, 440, 590];
@@ -1106,6 +1106,7 @@ class Intro extends DCLogic {
   };
   addEventListener('resize', fit); fit();
   { const h = $('bHint'); document.body.appendChild(h); h.style.position = 'fixed'; h.style.zIndex = '40'; h.style.bottom = 'calc(36px + env(safe-area-inset-bottom))'; }
+  document.body.appendChild(document.querySelector('.hello'));
   ['bSkip', 'bAuto', 'bReplay'].forEach((id) => { const b = $(id); document.body.appendChild(b); b.style.position = 'fixed'; b.style.zIndex = '40'; b.style.right = '32px'; b.style[id === 'bSkip' ? 'top' : 'bottom'] = '28px'; });
 
   const uni = new Universe({ speed: 2, orbitLines: true });
@@ -1113,7 +1114,8 @@ class Intro extends DCLogic {
   uni.onUpdate = () => {
     const v = uni.renderVals(), card = $('card');
     card.classList.toggle('hide', !v.hasHover);
-    card.style.left = v.cardX + 'px'; card.style.top = v.cardY + 'px';
+    const kb = document.activeElement && document.activeElement.className === 'pname' && uni.state.hover >= 0 ? uni.pos[uni.state.hover] : null;
+    card.style.left = (kb ? Math.min(1100, kb.x + 60) : v.cardX) + 'px'; card.style.top = (kb ? Math.max(120, kb.y - 60) : v.cardY) + 'px';
     $('cCode').textContent = v.cardCode; $('cTitle').textContent = v.cardTitle; $('cType').textContent = v.cardType;
     const hc = uni.state.hover >= 0 ? uni.cfg[uni.state.hover] : null;
     $('cHint').textContent = hc && hc.sub ? (matchMedia('(hover: none)').matches ? '한 번 더 눌러서 들어가기' : '눌러서 들어가기') : '';
@@ -1141,7 +1143,7 @@ class Intro extends DCLogic {
     $('bAuto').classList.toggle('hide', !v.showAuto);
     if ($('bAuto').dataset.l !== v.autoLabel) { $('bAuto').dataset.l = v.autoLabel; $('bAuto').innerHTML = (v.autoLabel === '멈추기' ? '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>' : '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>') + '<span>' + v.autoLabel + '</span>'; }
     $('bReplay').classList.toggle('hide', !v.showReplay);
-    $('uniUi').style.opacity = v.showReplay ? '1' : '0'; $('uniUi').style.visibility = v.showReplay ? 'visible' : 'hidden';
+    $('uniUi').style.opacity = v.showReplay ? '1' : '0'; $('uniUi').style.visibility = v.showReplay ? 'visible' : 'hidden'; document.querySelector('.hello').style.opacity = v.showReplay ? '1' : '0';
   };
   $('bSkip').onclick = intro.skip; $('bAuto').onclick = intro.toggleAuto; $('bReplay').onclick = intro.replay;
   intro.componentDidMount(); intro.onUpdate();
