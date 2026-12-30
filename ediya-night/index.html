@@ -22,7 +22,7 @@ h1,h2,p,dl,dd,figure{margin:0}a{color:inherit}
 
 /* 위쪽 이름줄: 카페가 밝아서 글자 뒤에 간판색을 깐다. 어두운 장면(dk)에서는 걷는다 */
 #top{position:fixed;z-index:9;left:0;right:0;top:0;display:flex;justify-content:flex-end;align-items:center;gap:16px;height:max(44px,calc(var(--dot)*11.5));padding:0 clamp(14px,2.2vw,56px);font-size:calc(var(--fs)*.86);font-weight:700;color:#FFF3DC}
-#top a{text-decoration:none}#out{margin-right:auto}#nav{display:flex;gap:2px}#nav a{padding:.5em .75em;font-size:.95em;opacity:.76}#nav a:hover{opacity:1}#nav a[data-on]{opacity:1;color:var(--gold)}
+#top a{text-decoration:none}#nav{display:flex;gap:2px}#nav a{padding:.5em .75em;font-size:.95em;opacity:.76}#nav a:hover{opacity:1}#nav a[data-on]{opacity:1;color:var(--gold)}
 body:not(.dk) #top{background:#14204E;box-shadow:0 2px 0 0 #0A0F28}
 body[data-mode=film] #nav{display:none}#skip{padding:.38em .9em}body[data-film] #skip{background:rgba(16,20,44,.82);box-shadow:0 0 0 2px rgba(247,242,232,.28)}#skip:hover{color:var(--gold)}body[data-mode=page] #skip{display:none}
 
@@ -82,7 +82,7 @@ body[data-mode=film] #nav{display:none}#skip{padding:.38em .9em}body[data-film] 
 .t2{position:absolute;left:0;right:0;top:9vh;padding:0 16px;text-align:center;opacity:var(--touch,0);color:#FFF6E2;font-size:calc(var(--dot)*12.5);text-shadow:0 var(--dot) 0 #060A1C,var(--dot) 0 0 #060A1C,calc(var(--dot)*-1) 0 0 #060A1C,0 calc(var(--dot)*-1) 0 #060A1C}
 
 /* 끝 */
-.last{position:absolute;left:0;right:0;bottom:clamp(18px,5vh,56px);display:flex;flex-direction:column;align-items:center;gap:.35em;text-align:center;color:#FFF3DC;opacity:var(--end,0)}.last b{font-size:1.5em;line-height:1.4}.up{margin-top:.7em;display:inline-flex;align-items:center;min-height:46px;padding:.35em 1.3em;background:var(--gold);color:#131C42;font-weight:700;text-decoration:none;box-shadow:0 0 0 calc(var(--dot)*.75) var(--line)}.up:hover{background:#FFE3A0}
+.last{position:absolute;left:0;right:0;bottom:clamp(18px,5vh,56px);display:flex;flex-direction:column;align-items:center;gap:.35em;text-align:center;color:#FFF3DC;opacity:var(--end,0)}.last b{font-size:1.5em;line-height:1.4}.up{margin-top:.7em;display:inline-flex;align-items:center;min-height:46px;padding:.35em 1.3em;background:var(--gold);color:#131C42;font-weight:700;text-decoration:none;box-shadow:0 0 0 calc(var(--dot)*.75) var(--line)}.ups{display:flex;justify-content:center;gap:16px}.ups .up{min-width:7.6em;justify-content:center;white-space:nowrap}.up:hover{background:#FFE3A0}
 
 p,cite,.row span{text-wrap:pretty}@media (max-width:1180px){br.w{display:none}}@media (max-height:820px){.tall .bd p{display:none}}@media (max-height:680px){body:not(.tall) .t2{font-size:calc(var(--dot)*10.5)}}
 /* 가로로 눕힌 폰 */
@@ -108,7 +108,7 @@ p,cite,.row span{text-wrap:pretty}@media (max-width:1180px){br.w{display:none}}@
 <canvas id="dot" role="img" aria-label="밤하늘 아래 불 켜진 도트 카페와 강아지 월이"></canvas>
 <canvas id="dust" aria-hidden="true"></canvas>
 <div id="pups" aria-hidden="true"><canvas id="pup" width="136" height="134"></canvas></div>
-<header id="top"><a id="out" href="../index.html">돌아가기</a><nav id="nav" aria-label="이야기 순서"><a href="#look">소개</a><a href="#problem">문제</a><a href="#answer">전략</a><a href="#color">색</a><a href="#brew">커피</a><a href="#screen">화면</a><a href="#months">달마다</a><a href="#bye">끝</a></nav><a id="skip" href="#skip">건너뛰기</a></header>
+<header id="top"><nav id="nav" aria-label="이야기 순서"><a href="#look">소개</a><a href="#problem">문제</a><a href="#answer">전략</a><a href="#color">색</a><a href="#brew">커피</a><a href="#screen">화면</a><a href="#months">달마다</a><a href="#bye">끝</a></nav><a id="skip" href="#skip">건너뛰기</a></header>
 <div id="cov"><div class="name"><h1>이디야 리브랜딩</h1><p>익숙한 커피를 다시 보게 만드는 리브랜딩</p></div><p class="hint">아래로 내려 보세요</p></div>
 <canvas id="shout" aria-hidden="true"></canvas>
 <div id="box" aria-live="polite"><p></p><i aria-hidden="true">▼</i></div>
@@ -173,7 +173,7 @@ p,cite,.row span{text-wrap:pretty}@media (max-width:1180px){br.w{display:none}}@
 <section data-act="months" data-nav="months" class="pin" style="--h:420"><div class="view"><p id="mon"><b>12월</b><span>크리스마스</span></p></div></section>
 <section data-act="mosaic" data-nav="months" class="pin" style="--h:340"><div class="view"><p class="cap"><span>한 번 들르면 점 하나.</span></p><p class="cap"><span>달마다 쌓이면,</span></p><p class="cap"><span>월이가 됩니다.</span></p></div></section>
 <section data-act="close" data-nav="bye" class="pin" style="--h:200"><div class="view"></div></section>
-<section data-act="bye" data-nav="bye" id="bye" class="pin" style="--h:460"><div class="view"><h2 class="t2 g">닿는 순간,<br>브랜드가 시작됩니다.</h2><div class="last"><b>다음 잔은 같이 채워요.</b><p>김신성, 브랜드 경험 디자이너</p><a class="up" href="#cover">맨 위로</a> <a class="up" href="../index.html">돌아가기</a></div></div></section>
+<section data-act="bye" data-nav="bye" id="bye" class="pin" style="--h:460"><div class="view"><h2 class="t2 g">닿는 순간,<br>브랜드가 시작됩니다.</h2><div class="last"><b>다음 잔은 같이 채워요.</b><p>김신성, 브랜드 경험 디자이너</p><div class="ups"><a class="up" href="#cover">맨 위로</a><a class="up" href="../index.html">돌아가기</a></div></div></div></section>
 </main>
 <script src="world.js"></script>
 <script src="app.js"></script>
