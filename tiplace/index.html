@@ -123,8 +123,8 @@ const settle=()=>{if(still||done)return;still=1;ML=melt();if(!ML)return end();do
 const ok=i=>i.decode?i.decode().catch(()=>{}):Promise.resolve();
 Promise.race([Promise.all([pm,mo,oil,flat,sky,br].map(ok)),new Promise(r=>setTimeout(r,3500))]).then(()=>{if(!oil.naturalWidth||!mo.naturalWidth||!pm.naturalWidth)return end();de.classList.add('drawn');requestAnimationFrame(step)});
 night();Promise.all([ok(sky),ok(pm)]).then(()=>{if(t0||done)return;const h1=Math.min(H*.46,W*.62),R=h1/1.0765,pw=R*2*820/1200,ph=R*2*700/1200;g.setTransform(dp,0,0,dp,0,0);night();g.drawImage(pm,W/2-pw/2,H*.46-ph/2,pw,ph)}).catch(()=>{});
-// 누르거나 내리면 건너뛴다
-['pointerdown','wheel','keydown'].forEach(k=>addEventListener(k,()=>{if(done===1){done=2;fin2()}else end()},{once:true,passive:true}))})();
+// 누르거나 내리면 건너뛴다. 화면이 멈춰 있어도 9초 뒤에는 끝난다
+const quit=()=>{if(done===1){done=2;fin2()}else end()};['pointerdown','wheel','keydown'].forEach(k=>addEventListener(k,quit,{once:true,passive:true}));setTimeout(quit,9000)})();
 </script>
 <a id="out" class="btn" href="../index.html">돌아가기</a>
 <header id="hero"><img src="img/hero.webp" alt="풀밭 광장에 모인 이웃들과 하얀 도우미 모냐" fetchpriority="high"><div class="board"><h1><em>팁</em>플레이스</h1><p class="s">오늘은 배우고 <span class="br"><br></span>내일은 알려주고</p><p>혼자 사는 사람이 이웃에게 생활 Tip을 라이브로 배우는 웹입니다.</p><dl><dt>맡은 일</dt><dd>IA, 광장 구조, 웹 설계</dd><dt>기간</dt><dd>2026.12.21 ~ 12.28</dd><dt>팀</dt><dd>9조 구명보트, 5명</dd><dt>도구</dt><dd>Figma, Claude, ChatGPT</dd></dl></div></header>
