@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="website"><meta property="og:title" content="김신성, 브랜드 경험 디자이너"><meta property="og:description" content="행성 하나가 작업 하나입니다."><meta property="og:url" content="https://newstar19930508-bit.github.io/mua-portfolio/"><meta property="og:image" content="https://newstar19930508-bit.github.io/mua-portfolio/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <title>김신성, 브랜드 경험 디자이너</title>
 <meta name="description" content="브랜드 경험 디자이너 김신성의 포트폴리오. 행성 하나가 작업 하나입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,17 +27,17 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,#0E1
 
 #mob{position:fixed;left:0;right:0;bottom:0;z-index:30;word-break:keep-all;padding:28px 26px calc(26px + env(safe-area-inset-bottom));display:none;color:#F2EEE8;font-family:'Noto Sans KR',sans-serif;background:linear-gradient(to bottom,rgba(10,16,38,0) 0%,rgba(10,16,38,.82) 22%,rgba(8,12,30,.95) 100%);opacity:0;transition:opacity .5s}
 #mob.on{opacity:1}
-#mob .code{font-size:11px;letter-spacing:.2em;color:#C9A24A;margin:0 0 6px}
-#mob .ttl{font-family:'Noto Sans KR',sans-serif;font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
-#mob .typ{font-size:12px;color:#D4C7B0;margin:0 0 10px}
-#mob .dsc{font-size:14px;line-height:1.6;margin:0 0 16px;color:#E6E2DA}
-#mob .row{display:flex;gap:10px;font-size:13px;color:#E6E2DA;padding:7px 0;border-top:1px solid rgba(242,238,232,.12)}
-#mob .row b{width:56px;flex:none;font-weight:500;color:#C9A24A}
-#mob .go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;line-height:1;padding:0 18px 0 22px;border-radius:999px;border:1px solid rgba(242,238,232,.16);background:rgba(201,162,74,.16);color:#F2EEE8;font-size:14px;font-family:inherit}
+#mob .code{font-size:13px;letter-spacing:.2em;color:#C9A24A;margin:0 0 6px}
+#mob .ttl{font-family:'Noto Sans KR',sans-serif;font-size:27px;line-height:1.35;font-weight:700;letter-spacing:-.01em;margin:0 0 5px}
+#mob .typ{font-size:14px;color:#D4C7B0;margin:0 0 10px}
+#mob .dsc{font-size:17px;line-height:1.6;margin:0 0 16px;color:#E6E2DA}
+#mob .row{display:flex;gap:12px;font-size:16px;color:#E6E2DA;padding:7px 0;border-top:1px solid rgba(242,238,232,.12)}
+#mob .row b{width:64px;flex:none;font-weight:500;color:#C9A24A}
+#mob .go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;line-height:1;padding:0 18px 0 22px;border-radius:999px;border:1px solid rgba(242,238,232,.16);background:rgba(201,162,74,.16);color:#F2EEE8;font-size:16px;font-family:inherit}
 #mob .go[disabled]{opacity:.45}
-#mob .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:18px;font-size:11px;color:#A99D88}
+#mob .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:18px;font-size:13px;color:#C2B7A3}
 #mob .dots{display:flex;gap:6px}#mob .dots i{width:6px;height:6px;border-radius:50%;background:rgba(242,238,232,.25)}#mob .dots i.on{background:#C9A24A}
-#mob .back{justify-self:end;display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#A99D88;font-size:11px;font-family:inherit;padding:8px 0}
+#mob .back{justify-self:end;display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#C2B7A3;font-size:13px;font-family:inherit;padding:8px 0}
 #mobArrows{position:fixed;left:0;right:0;z-index:31;display:none;justify-content:space-between;padding:0 12px;pointer-events:none;transform:translateY(-50%);opacity:0;transition:opacity .5s}
 #mobArrows.on{opacity:1}
 #mobArrows button{pointer-events:auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:#F2EEE8;border:1px solid rgba(242,238,232,.16);background:rgba(14,22,48,.42);backdrop-filter:blur(4px);transition:background .2s,border-color .2s}
@@ -1121,7 +1122,7 @@ class Intro extends DCLogic {
   };
   uni.componentDidMount();
   // 행성 이름표: 마우스를 올리지 않아도 무엇을 한 작업인지 보인다
-  const names = uni.cfg.map((c) => { const d = document.createElement('div'); d.className = 'pname'; d.innerHTML = '<b>' + c.title + '</b><span>' + c.type.replace(' · ', ', ') + '</span>'; $('uniUi').appendChild(d); return d; });
+  const names = uni.cfg.map((c) => { const d = document.createElement('div'); d.className = 'pname'; d.tabIndex = 0; d.setAttribute('role', 'link'); d.onfocus = () => uni.setState({ hover: uni.cfg.indexOf(c) }); d.onblur = () => uni.setState({ hover: -1 }); d.onkeydown = (e) => { if (e.key === 'Enter' && c.sub) openSub(c); }; d.innerHTML = '<b>' + c.title + '</b><span>' + c.type.replace(' · ', ', ') + '</span>'; $('uniUi').appendChild(d); return d; });
   const nameLoop = () => { requestAnimationFrame(nameLoop); const box = names.map((d, i) => { const p = uni.pos[i], R = uni.cfg[i].R * p.k; return { x: p.x, y: p.y + R * (uni.cfg[i].saturn ? 0.62 : 1.1) + 12, k: p.k, w: d.offsetWidth / 2 + 14 }; });
     names.forEach((d, i) => { const m = box[i]; d.style.transform = 'translate(' + m.x.toFixed(1) + 'px,' + m.y.toFixed(1) + 'px) translateX(-50%)'; const hid = uni.state.hover === i || box.some((o, j) => j !== i && Math.abs(o.x - m.x) < o.w + m.w && Math.abs(o.y - m.y) < 58 && o.k > m.k); d.style.opacity = hid ? 0 : 1; }); };
   nameLoop();
@@ -1140,7 +1141,7 @@ class Intro extends DCLogic {
     $('bAuto').classList.toggle('hide', !v.showAuto);
     if ($('bAuto').dataset.l !== v.autoLabel) { $('bAuto').dataset.l = v.autoLabel; $('bAuto').innerHTML = (v.autoLabel === '멈추기' ? '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>' : '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>') + '<span>' + v.autoLabel + '</span>'; }
     $('bReplay').classList.toggle('hide', !v.showReplay);
-    $('uniUi').style.opacity = v.showReplay ? '1' : '0';
+    $('uniUi').style.opacity = v.showReplay ? '1' : '0'; $('uniUi').style.visibility = v.showReplay ? 'visible' : 'hidden';
   };
   $('bSkip').onclick = intro.skip; $('bAuto').onclick = intro.toggleAuto; $('bReplay').onclick = intro.replay;
   intro.componentDidMount(); intro.onUpdate();
